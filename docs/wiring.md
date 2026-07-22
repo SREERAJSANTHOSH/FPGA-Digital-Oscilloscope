@@ -49,6 +49,13 @@ to reach the current schematic and pin map. Avoid GPIO shared with onboard
 flash, HDMI, JTAG, or configuration functions unless the schematic and tool
 settings make that use explicit.
 
+![Conceptual wiring and signal-conditioning diagram](images/wiring-concept.svg)
+
+This drawing shows connection intent, not a build-ready schematic. Every amber
+block still needs calculated component values and review against the exact ADC
+module and Tang Nano 9K revisions. In particular, the ADC data bus is sampled
+as one source-synchronous word; D0-D7 must not be synchronized independently.
+
 ## Power and ground
 
 1. Determine whether the ADC module requires 3.3 V, 5 V, or multiple rails.

@@ -14,6 +14,8 @@ single-channel FPGA oscilloscope before attempting the features in
 > high-energy batteries, or unknown sources. Start only with current-limited,
 > extra-low-voltage bench signals whose ground relationship is understood.
 
+![FPGA digital oscilloscope system overview](docs/images/system-overview.svg)
+
 ## Contents
 
 1. [What this guide implements](#1-what-this-guide-implements)
@@ -44,7 +46,7 @@ The checked-in base design has these intended properties:
 | Memory | Two 1024 x 8 ping-pong banks |
 | Display | 640 x 480 VGA timing from a 25.2 MHz pixel clock |
 | Color depth | One bit each for red, green, and blue |
-| Verification | 15 self-checking Icarus Verilog testbenches; execution still required |
+| Verification | 15/15 self-checking Icarus Verilog benches pass in GitHub Actions; reproducible visual artifacts included |
 
 This is deliberately smaller than the attached generic design proposal. The
 following proposal details are **not** valid for this repository:
@@ -319,6 +321,8 @@ The memory carries the sample payload. Control crosses separately:
    synchronizes it, and reconstructs exactly one `frame_ack` pulse in the
    acquisition domain.
 
+![Capture-to-display bank handshake](docs/images/cdc-bank-handshake.svg)
+
 A two-flop synchronizer is suitable for a stable single-bit level, not an
 arbitrary multi-bit sample bus. The ready toggle supplies the event; the bank
 bit is bundled data that remains stable until acknowledgement. If the design
@@ -513,9 +517,20 @@ ALL TESTS PASSED
 
 The trigger simulation produces `build/sim/trigger_capture.vcd` for optional
 GTKWave inspection. GitHub Actions runs `make -k test` on pushes and pull
-requests; keep-going mode reports any later failing bench too. The suite is
-included in the repository, but its runtime result must remain marked pending
-on machines where Icarus Verilog is not installed.
+requests; keep-going mode reports any later failing bench too. Successful runs
+also upload the raw VCD, simulator version, checksums, and rendered images.
+
+Generate those documentation artifacts locally with:
+
+```sh
+make simulation-artifacts
+```
+
+![Trigger and capture simulation waveform](docs/images/trigger-capture-simulation.svg)
+
+The waveform is generated from the real passing VCD rather than recreated by
+hand. A machine without Icarus Verilog cannot claim a local runtime pass; use
+the live GitHub Actions run and its manifest as the remote execution evidence.
 
 Passing RTL simulation is a functional gate only. It does not prove analog CDC
 metastability margins, FPGA timing closure, BSRAM inference, PLL implementation,
@@ -612,6 +627,12 @@ the ADC and sample memory. Select its compile-time `PATTERN_MODE` and verify:
 2. grid and center reference
 3. border and diagonals
 4. full-screen white for level and resistor checks
+
+![RTL-simulated VGA test patterns](docs/images/vga-test-patterns.png)
+
+The quadrants correspond to modes 0, 1, 2, and 3 in reading order. This is
+simulated RTL output, not hardware evidence; the gate still requires a monitor
+photo and mode report from the physical board.
 
 Then generate the fake waveform source:
 

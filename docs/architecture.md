@@ -101,6 +101,12 @@ There are three crossings:
    frame, that adoption event is converted to a toggle, synchronized into the
    acquisition domain, and reconstructed as `frame_ack`.
 
+![Capture-to-display bank publication handshake](images/cdc-bank-handshake.svg)
+
+The diagram is a protocol timing illustration. The independently generated
+[trigger/capture VCD rendering](images/trigger-capture-simulation.svg) is the
+simulation result for the acquisition-side behavior.
+
 The renderer only adopts a synchronized bank at the end of a display frame.
 That makes the new bank active before the address-zero request for the next
 visible frame. `display_valid` suppresses unknown startup trace data until the

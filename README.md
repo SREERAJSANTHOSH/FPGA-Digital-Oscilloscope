@@ -14,13 +14,19 @@ dual-clock memory intended to infer Gowin BSRAM, and renders them as a
 > External GPIO assignments are deliberately left unfilled; verify the exact
 > Tang Nano 9K and ADC-module schematics before applying power.
 
+![FPGA digital oscilloscope system overview](docs/images/system-overview.svg)
+
+Green blocks are implemented and RTL-tested. Amber blocks are intentionally
+conceptual until the exact ADC module, analog design, constraints, and board
+wiring are selected and verified.
+
 ## Project status
 
 | Area | Status |
 | --- | --- |
 | Architecture and module interfaces | Corrected baseline documented |
 | Core acquisition/display RTL | Hardened design-stage implementation included |
-| Functional RTL simulation | 15 self-checking testbenches included; local runtime pending because Icarus Verilog is unavailable |
+| Functional RTL simulation | 15/15 self-checking benches pass in GitHub Actions; VCD, SVG, PNG, tool version, and checksums are generated on every successful run |
 | Gowin synthesis, BSRAM inference, and timing | Not yet run |
 | Tang Nano pin assignments | Must be completed from the board schematic |
 | PLL IP | Must be generated in Gowin EDA |
@@ -38,7 +44,7 @@ dual-clock memory intended to infer Gowin BSRAM, and renders them as a
 - 640 x 480 at nominally exact 60.000 Hz VGA output
 - Green trace, blue grid, and yellow center reference
 - Reset, timebase button, trigger status, and timebase LEDs
-- 15 Icarus Verilog testbenches and a GitHub Actions simulation job
+- 15 Icarus Verilog testbenches, simulator-derived documentation images, and a GitHub Actions evidence artifact
 
 At a 27 MHz acquisition clock, the selectable stored-sample rates are
 27 MHz, 6.75 MHz, 1.6875 MHz, 421.875 kHz, and 105.469 kHz. These are
@@ -84,6 +90,7 @@ bank at the final blank pixel. PLL loss resets both cooperating domains. See
 ├── scripts/             Sine-ROM generator for display bring-up
 ├── hardware/            Bill of materials
 ├── docs/                Architecture, wiring, build, and verification guides
+│   └── images/          Generated diagrams and simulator-derived evidence
 └── .github/workflows/   Automated simulation
 ```
 
@@ -116,6 +123,19 @@ renderer/sync alignment, test patterns/bring-up top, and full top-level
 PLL-loss recovery. The trigger test writes `build/sim/trigger_capture.vcd` for
 GTKWave. CI runs the same aggregate with keep-going enabled so one failure does
 not hide later test results.
+
+Generate the same committed visual evidence locally with:
+
+```sh
+make simulation-artifacts
+```
+
+![Trigger and capture simulation waveform](docs/images/trigger-capture-simulation.svg)
+
+This is a real VCD rendering produced only after `tb_trigger_capture` passes;
+it is not a hand-drawn timing illustration. Successful Actions runs also retain
+the raw VCD, simulator version, image files, and SHA-256 manifest as a
+downloadable `simulation-evidence` artifact.
 
 ### 2. Generate the display-test ROM
 
@@ -150,8 +170,9 @@ The complete sequence is in [Build and flash](docs/build-and-flash.md).
 6. Enable trigger/capture and verify a stable trace.
 7. Record screenshots, characterize the input range, and update the status.
 
-See the [roadmap](docs/roadmap.md) and [verification plan](docs/verification.md)
-for measurable completion criteria.
+See the [visual-evidence guide](docs/visual-evidence.md),
+[roadmap](docs/roadmap.md), and [verification plan](docs/verification.md) for
+the provenance of each image and measurable completion criteria.
 
 ## Implementation guide
 

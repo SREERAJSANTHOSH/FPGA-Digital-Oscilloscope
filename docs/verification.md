@@ -13,6 +13,11 @@ one failure does not hide results from later benches. Every bench has a
 watchdog, fails with a nonzero exit code, and reports a clear pass line. The
 aggregate ends with `ALL TESTS PASSED`.
 
+The current suite passes in GitHub Actions. Each successful run additionally
+executes `make simulation-artifacts` and uploads the raw trigger VCD, Icarus
+version, committed-format SVG/PNG outputs, and a SHA-256 manifest in the
+`simulation-evidence` artifact.
+
 | Testbench | Checks |
 | --- | --- |
 | `tb_reset_sync` | Immediate assertion and clocked release |
@@ -31,9 +36,18 @@ aggregate ends with `ALL TESTS PASSED`.
 | `tb_vga_bringup_top` | PLL/reset integration, test-pattern output, relock recovery |
 | `tb_top` | Full handshake, bank safety, PLL loss, reset, reacquisition |
 
-The suite is present, but a machine without Icarus Verilog cannot claim a local
-runtime pass. Record the simulator version and complete output from a clean
-checkout before promoting the functional status.
+![Trigger/capture VCD result](images/trigger-capture-simulation.svg)
+
+The SVG above is generated from the real `tb_trigger_capture` VCD after the
+self-checking bench succeeds. The image below is produced by a separate
+documentation harness that samples the actual combinational test-pattern RTL.
+
+![RTL-simulated VGA output modes](images/vga-test-patterns.png)
+
+A machine without Icarus Verilog still cannot claim a *local* runtime pass.
+Use the live Actions badge/run, artifact manifest, and a clean-checkout run as
+the reproducible evidence. See [Visual evidence](visual-evidence.md) for exact
+provenance and for the hardware photographs that are still missing.
 
 ## What RTL simulation cannot prove
 

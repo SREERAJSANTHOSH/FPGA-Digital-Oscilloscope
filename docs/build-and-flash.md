@@ -30,6 +30,15 @@ timing, renderer/sync latency, and top-level PLL-loss recovery. Open
 `build/sim/trigger_capture.vcd` in GTKWave when you want to inspect trigger
 state and write addresses.
 
+To regenerate the committed visual evidence from actual simulator outputs:
+
+```sh
+make simulation-artifacts
+```
+
+That target renders the trigger VCD to SVG and captures the RTL test-pattern
+pixels to a PPM before converting them to PNG with a standard-library script.
+
 ## 2. Prove the basic board flow
 
 Before using this design, create a separate LED-blink project, select
@@ -108,8 +117,12 @@ Build `vga_bringup_top` and select its `PATTERN_MODE` parameter:
 | 2 | Border and diagonals |
 | 3 | Full-screen white |
 
-Verify all four modes before using sample memory. Then generate the fake
-waveform:
+![RTL-simulated VGA test patterns](images/vga-test-patterns.png)
+
+The quadrants are mode 0 (top-left), mode 1 (top-right), mode 2 (bottom-left),
+and mode 3 (bottom-right). This PNG is captured from `vga_test_pattern` by
+Icarus Verilog; it is the expected digital output, not a photograph or proof
+that a physical monitor has locked.
 
 Generate the fake waveform:
 
