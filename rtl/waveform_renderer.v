@@ -1,13 +1,15 @@
 `default_nettype none
 
-// Renders a connected trace over a 10 x 8 division grid. Pixel coordinates
-// are delayed one cycle to align with the synchronous BRAM read latency.
+// Renders a connected trace over a 10 x 8 division grid. The synchronous RAM
+// and coordinate stage is followed by registered RGB, for two pixel clocks of
+// total latency from the raw timing counters. top.v delays sync to match.
 module waveform_renderer (
     input  wire       pixel_clk,
     input  wire       reset,
     input  wire       display_enable,
     input  wire [9:0] pixel_x,
     input  wire [9:0] pixel_y,
+    input  wire       trace_valid,
     output wire [9:0] rd_addr,
     input  wire [7:0] rd_data,
     output reg        red,
@@ -36,7 +38,8 @@ module waveform_renderer (
                            (y_d == 10'd360) || (y_d == 10'd420);
     wire is_grid = vertical_grid || horizontal_grid;
     wire is_center = (y_d == 10'd240);
-    wire is_trace = (y_d >= trace_top) && (y_d <= trace_bottom);
+    wire is_trace = trace_valid &&
+                    (y_d >= trace_top) && (y_d <= trace_bottom);
 
     assign rd_addr = pixel_x;
 
@@ -54,7 +57,7 @@ module waveform_renderer (
             x_d  <= pixel_x;
             y_d  <= pixel_y;
 
-            if (display_enable)
+            if (de_d)
                 previous_trace_y <= trace_y;
 
             if (!de_d) begin

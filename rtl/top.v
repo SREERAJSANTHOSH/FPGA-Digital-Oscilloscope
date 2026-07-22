@@ -1,6 +1,6 @@
 `default_nettype none
 
-// Top-level starter design for the Sipeed Tang Nano 9K.
+// Corrected design-stage baseline for the Sipeed Tang Nano 9K.
 // Generate the vendor module `Gowin_rPLL` separately in Gowin EDA:
 // 27 MHz input, 25.2 MHz output, with `clkout`, `lock`, and `clkin` ports.
 module top (
@@ -22,6 +22,7 @@ module top (
     wire pixel_clk;
     wire pll_lock;
     wire reset_async = ~reset_button_n;
+    wire system_reset_async;
     wire acquisition_reset;
     wire pixel_reset;
 
@@ -31,15 +32,20 @@ module top (
         .clkin  (clk_27m)
     );
 
+    // Acquisition and display cooperate through a toggle acknowledgement.
+    // Reset both sides if the pixel PLL unlocks so resetting the source toggle
+    // cannot be mistaken for a valid event in the acquisition domain.
+    assign system_reset_async = reset_async | ~pll_lock;
+
     reset_sync acquisition_reset_sync (
         .clk         (clk_27m),
-        .async_reset (reset_async),
+        .async_reset (system_reset_async),
         .reset       (acquisition_reset)
     );
 
     reset_sync pixel_reset_sync (
         .clk         (pixel_clk),
-        .async_reset (reset_async | ~pll_lock),
+        .async_reset (system_reset_async),
         .reset       (pixel_reset)
     );
 
@@ -50,6 +56,8 @@ module top (
     wire timebase_press;
     wire [2:0] timebase_setting;
     wire sample_tick;
+    wire timebase_changed;
+    wire capture_triggered;
 
     debounce timebase_debounce (
         .clk      (clk_27m),
@@ -62,8 +70,10 @@ module top (
         .clk         (clk_27m),
         .reset       (acquisition_reset),
         .step        (timebase_press),
+        .freeze      (capture_triggered),
         .setting     (timebase_setting),
-        .sample_tick (sample_tick)
+        .sample_tick (sample_tick),
+        .setting_changed(timebase_changed)
     );
 
     wire [7:0] sample;
@@ -78,7 +88,7 @@ module top (
         .sample_valid (sample_valid)
     );
 
-    wire frame_start;
+    wire frame_end;
     wire frame_ack_acquisition;
     wire display_bank_adopted;
 
@@ -96,7 +106,7 @@ module top (
     wire [9:0] buffer_write_addr;
     wire [7:0] buffer_write_data;
     wire       published_bank_acquisition;
-    wire       capture_triggered;
+    wire       frame_ready_toggle_acquisition;
 
     trigger_capture capture (
         .clk            (clk_27m),
@@ -104,56 +114,51 @@ module top (
         .sample         (sample),
         .sample_valid   (sample_valid),
         .trigger_level  (8'd128),
+        .rearm          (timebase_changed),
         .frame_ack      (frame_ack_acquisition),
         .wr_en          (buffer_write_enable),
         .wr_bank        (buffer_write_bank),
         .wr_addr        (buffer_write_addr),
         .wr_data        (buffer_write_data),
         .published_bank (published_bank_acquisition),
+        .frame_ready_toggle(frame_ready_toggle_acquisition),
         .triggered      (capture_triggered)
     );
 
     wire display_enable;
     wire [9:0] pixel_x;
     wire [9:0] pixel_y;
+    wire vga_hsync_raw;
+    wire vga_vsync_raw;
 
     vga_controller video_timing (
         .pixel_clk      (pixel_clk),
         .reset          (pixel_reset),
-        .hsync          (vga_hsync),
-        .vsync          (vga_vsync),
+        .hsync          (vga_hsync_raw),
+        .vsync          (vga_vsync_raw),
         .display_enable (display_enable),
         .pixel_x        (pixel_x),
         .pixel_y        (pixel_y),
-        .frame_start    (frame_start)
+        .frame_start    (),
+        .frame_end      (frame_end)
     );
 
-    // The published bank remains stable for a complete acquisition. It is
-    // synchronized and only adopted on a display frame boundary, preventing a
-    // trace from switching banks halfway through a frame.
-    reg published_bank_meta;
-    reg published_bank_pixel;
-    reg display_bank;
-    reg display_bank_adopted_reg;
+    // The published bank is bundled with an explicit ready toggle and remains
+    // stable while capture is held. Adopt it on the last blank pixel so the
+    // address-zero RAM request of the next frame uses the new bank.
+    wire display_bank;
+    wire display_valid;
 
-    assign display_bank_adopted = display_bank_adopted_reg;
-
-    always @(posedge pixel_clk) begin
-        if (pixel_reset) begin
-            published_bank_meta  <= 1'b0;
-            published_bank_pixel <= 1'b0;
-            display_bank         <= 1'b0;
-            display_bank_adopted_reg <= 1'b0;
-        end else begin
-            published_bank_meta  <= published_bank_acquisition;
-            published_bank_pixel <= published_bank_meta;
-            display_bank_adopted_reg <= 1'b0;
-            if (frame_start && (published_bank_pixel != display_bank)) begin
-                display_bank <= published_bank_pixel;
-                display_bank_adopted_reg <= 1'b1;
-            end
-        end
-    end
+    display_bank_controller bank_controller (
+        .pixel_clk           (pixel_clk),
+        .reset               (pixel_reset),
+        .frame_boundary      (frame_end),
+        .published_bank_async(published_bank_acquisition),
+        .frame_ready_toggle_async(frame_ready_toggle_acquisition),
+        .display_bank        (display_bank),
+        .display_valid       (display_valid),
+        .bank_adopted        (display_bank_adopted)
+    );
 
     wire [9:0] buffer_read_addr;
     wire [7:0] buffer_read_data;
@@ -176,6 +181,7 @@ module top (
         .display_enable (display_enable),
         .pixel_x        (pixel_x),
         .pixel_y        (pixel_y),
+        .trace_valid    (display_valid),
         .rd_addr        (buffer_read_addr),
         .rd_data        (buffer_read_data),
         .red            (vga_red),
@@ -183,10 +189,20 @@ module top (
         .blue           (vga_blue)
     );
 
+    // Match raw sync to the synchronous-RAM plus registered-RGB latency.
+    vga_sync_pipeline sync_pipeline (
+        .pixel_clk (pixel_clk),
+        .reset     (pixel_reset),
+        .hsync_in  (vga_hsync_raw),
+        .vsync_in  (vga_vsync_raw),
+        .hsync_out (vga_hsync),
+        .vsync_out (vga_vsync)
+    );
+
     // Tang Nano LEDs are active-low in the official Sipeed example.
     assign led[0]   = ~capture_triggered;
     assign led[3:1] = ~timebase_setting;
-    assign led[4]   = pll_lock;
+    assign led[4]   = ~pll_lock;
     assign led[5]   = 1'b1;
 endmodule
 

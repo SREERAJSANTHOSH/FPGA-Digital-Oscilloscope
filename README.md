@@ -1,9 +1,12 @@
 # FPGA Digital Oscilloscope
 
+[![HDL simulation](https://github.com/SREERAJSANTHOSH/FPGA-Digital-Oscilloscope/actions/workflows/hdl.yml/badge.svg)](https://github.com/SREERAJSANTHOSH/FPGA-Digital-Oscilloscope/actions/workflows/hdl.yml)
+
 A design-stage, single-channel digital oscilloscope for the Sipeed Tang Nano
 9K. The FPGA continuously clocks an 8-bit AD9280-class ADC, performs
-rising-edge-triggered acquisition, stores complete traces in ping-pong block
-RAM, and renders them as a 640 x 480 VGA display.
+rising-edge-triggered acquisition, stores complete traces in ping-pong
+dual-clock memory intended to infer Gowin BSRAM, and renders them as a
+640 x 480 VGA display.
 
 > [!WARNING]
 > This repository is a hardware-development starter package, not a finished or
@@ -15,9 +18,10 @@ RAM, and renders them as a 640 x 480 VGA display.
 
 | Area | Status |
 | --- | --- |
-| Architecture and module interfaces | Drafted |
-| Core acquisition/display RTL | Starter implementation included |
-| Trigger simulation | Testbench included; local simulator not yet run |
+| Architecture and module interfaces | Corrected baseline documented |
+| Core acquisition/display RTL | Hardened design-stage implementation included |
+| Functional RTL simulation | 15 self-checking testbenches included; local runtime pending because Icarus Verilog is unavailable |
+| Gowin synthesis, BSRAM inference, and timing | Not yet run |
 | Tang Nano pin assignments | Must be completed from the board schematic |
 | PLL IP | Must be generated in Gowin EDA |
 | Hardware bring-up | Not started |
@@ -29,11 +33,12 @@ RAM, and renders them as a 640 x 480 VGA display.
 - Rising-edge trigger with a fixed mid-scale default
 - Five capture decimation settings: 1, 4, 16, 64, and 256
 - 640 samples per trace
-- Ping-pong dual-clock BRAM so capture and display use separate banks
-- 640 x 480 at approximately 60 Hz VGA output
+- Explicit ready/acknowledge handshake and 2 x 1024 x 8 ping-pong memory;
+  each completed trace uses addresses 0–639
+- 640 x 480 at nominally exact 60.000 Hz VGA output
 - Green trace, blue grid, and yellow center reference
 - Reset, timebase button, trigger status, and timebase LEDs
-- Icarus Verilog testbench and GitHub Actions simulation job
+- 15 Icarus Verilog testbenches and a GitHub Actions simulation job
 
 At a 27 MHz acquisition clock, the selectable stored-sample rates are
 27 MHz, 6.75 MHz, 1.6875 MHz, 421.875 kHz, and 105.469 kHz. These are
@@ -48,21 +53,23 @@ flowchart LR
 
     subgraph FPGA["Tang Nano 9K FPGA"]
         IF["ADC interface"] --> TRIG["Trigger and capture FSM"]
-        TRIG --> BUF["Ping-pong dual-clock BRAM\n2 x 640 x 8"]
+        TRIG --> BUF["Ping-pong dual-clock memory\n2 x 1024 x 8; 640 used"]
         BUF --> REN["Waveform renderer"]
-        REN --> VGA["VGA timing\n640 x 480"]
+        TIM["VGA timing\n640 x 480"] --> REN
+        TIM --> SYNC["Sync pipeline"]
     end
 
     ADC --> IF
-    VGA --> DAC["RGB series resistors"]
+    REN --> DAC["RGB series resistors"]
     DAC --> MON["VGA monitor"]
+    SYNC -->|"HSYNC + VSYNC"| MON
 ```
 
 The acquisition side runs from the board's 27 MHz clock. A Gowin rPLL
-generates a 25.2 MHz pixel clock. Sample data crosses domains through the
-dual-clock RAM; bank publication and display-bank adoption use explicit
-single-bit CDC logic. See [the architecture notes](docs/architecture.md) for
-the full timing and buffering design.
+generates a 25.2 MHz pixel clock. Sample data crosses through the dual-clock
+memory; an explicit ready-toggle/bank/acknowledge protocol adopts a complete
+bank at the final blank pixel. PLL loss resets both cooperating domains. See
+[the architecture notes](docs/architecture.md) for the full timing design.
 
 ## Repository layout
 
@@ -103,8 +110,12 @@ Install Icarus Verilog, then run:
 make test
 ```
 
-The test writes `build/sim/trigger_capture.vcd` for optional inspection in
-GTKWave. The checked-in CI workflow runs the same command on every push.
+The aggregate runs 15 self-checking benches for reset, debounce, ADC sampling,
+timebase, trigger boundaries, dual-clock memory, CDC, bank ownership, VGA,
+renderer/sync alignment, test patterns/bring-up top, and full top-level
+PLL-loss recovery. The trigger test writes `build/sim/trigger_capture.vcd` for
+GTKWave. CI runs the same aggregate with keep-going enabled so one failure does
+not hide later test results.
 
 ### 2. Generate the display-test ROM
 
@@ -118,11 +129,14 @@ buffer while bringing up VGA.
 ### 3. Prepare the FPGA project
 
 1. Create a Gowin EDA project for `GW1NR-LV9QN88PC6/I5`.
-2. Add the files in `rtl/`.
+2. For ADC-independent VGA bring-up, add the required files from `rtl/` and set
+   `vga_bringup_top` as top. Use `top` only after the display path works.
 3. Generate an rPLL named `Gowin_rPLL`: 27 MHz input, 25.2 MHz output.
 4. Copy `constraints/tangnano9k.cst.example` to a working `.cst` file.
-5. Resolve every `TODO` GPIO from the official schematic and your wiring.
-6. Synthesize, place-and-route, review timing and pin reports, then program.
+5. Add `constraints/tangnano9k.sdc.example`, then confirm the generated PLL
+   clock and replace every ADC-timing `TODO` with measured/documented values.
+6. Resolve every `TODO` GPIO from the official schematic and your wiring.
+7. Synthesize, place-and-route, review timing and pin reports, then program.
 
 The complete sequence is in [Build and flash](docs/build-and-flash.md).
 
@@ -165,6 +179,9 @@ resource estimates, and hardware-safety limits.
 - The supplied RTL targets learning and bring-up, not a certified instrument.
 - The generated PLL source and final external pin constraints are board/project
   artifacts and are not included.
+- RTL simulation cannot prove metastability safety, analog performance,
+  physical timing closure, or actual BSRAM inference; inspect Gowin reports and
+  validate hardware before changing project status.
 
 ## References
 

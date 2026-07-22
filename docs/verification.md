@@ -2,34 +2,48 @@
 
 ## Automated simulation
 
-`sim/tb_trigger_capture.v` is self-checking and covers:
-
-- Arming only after a sample below the threshold
-- Rising threshold crossing
-- Exactly eight writes in the shortened test configuration
-- Sequential addresses beginning at zero
-- Hold behavior after a complete capture
-- No writes while held
-- Frame acknowledgement
-- Alternating ping-pong banks
-
-Run it with:
+Run all 15 self-checking benches with:
 
 ```sh
 make test
 ```
 
-The GitHub Actions workflow repeats this test on pushes and pull requests.
-
-## Tests still to add
+The GitHub Actions workflow uses `make -k test` on pushes and pull requests so
+one failure does not hide results from later benches. Every bench has a
+watchdog, fails with a nonzero exit code, and reports a clear pass line. The
+aggregate ends with `ALL TESTS PASSED`.
 
 | Testbench | Checks |
 | --- | --- |
-| `tb_timebase_divider` | All five divisors and wraparound |
-| `tb_vga_controller` | Porch lengths, sync polarity, 800 x 525 total |
-| `tb_waveform_renderer` | BRAM latency alignment, grid, and Y mapping |
-| `tb_event_cdc` | No lost or duplicated frame events |
-| `tb_top` | Integrated clocks with a behavioral PLL model |
+| `tb_reset_sync` | Immediate assertion and clocked release |
+| `tb_debounce` | Synchronization, filtering, and one-cycle press pulse |
+| `tb_adc_interface` | Valid-gated registered sampling |
+| `tb_timebase_divider` | Divisors 1/4/16/64/256, wrap, reset, deferred/change pulse |
+| `tb_trigger_capture` | Arming, crossing, pipeline rearm, writes, hold, ready/ack |
+| `tb_trigger_capture_bounds` | Record lengths 1/2/640/1024, valid gaps, boundaries |
+| `tb_sample_buffer` | Bank isolation, both ports, synchronous read latency |
+| `tb_event_cdc` | Asynchronous toggle transfer without lost/duplicate pulses |
+| `tb_display_bank_controller` | No mid-frame adoption, validity, shared reset epoch |
+| `tb_vga_controller` | Full 800 x 525 frame, porches, sync, boundary pulses |
+| `tb_waveform_renderer` | Pipeline, blanking, colors, validity, connected trace |
+| `tb_vga_sync_pipeline` | Exact two-clock sync alignment |
+| `tb_vga_test_pattern` | Bars, grid, border/diagonal, white, blanking |
+| `tb_vga_bringup_top` | PLL/reset integration, test-pattern output, relock recovery |
+| `tb_top` | Full handshake, bank safety, PLL loss, reset, reacquisition |
+
+The suite is present, but a machine without Icarus Verilog cannot claim a local
+runtime pass. Record the simulator version and complete output from a clean
+checkout before promoting the functional status.
+
+## What RTL simulation cannot prove
+
+- Analog metastability margins or physical CDC placement
+- Gowin rPLL behavior beyond the functional simulation model
+- ADC clock-to-output setup/hold or PCB skew
+- BSRAM inference, utilization, place-and-route, or static timing closure
+- VGA electrical levels, analog bandwidth, calibration, or input safety
+
+Confirm those separately with Gowin reports and documented bench measurements.
 
 ## FPGA bring-up gates
 
@@ -38,8 +52,8 @@ Do not move to the next gate until the current one is recorded as passing.
 | Gate | Setup | Pass condition | Evidence |
 | --- | --- | --- | --- |
 | 0 | LED blink | Stable programmed blink | Photo/video + build version |
-| 1 | PLL | Reported 25.2 MHz and locked | Timing/IP report |
-| 2 | VGA sync | Monitor locks to image | Monitor OSD/photo |
+| 1 | PLL | Reported 25.2 MHz, resets on loss, and recovers | Timing/IP report |
+| 2 | VGA test top | Monitor locks to every deterministic pattern | Monitor OSD/photo |
 | 3 | Static renderer | Grid and sine ROM align | Photo |
 | 4 | ADC idle | Stable midscale/no overrange | Logic analyzer or on-screen bar |
 | 5 | Live capture | Tone changes the trace predictably | Photo/video + source settings |
@@ -61,7 +75,7 @@ Record the following for every hardware result:
 - Build and timing report summary
 - Photograph or waveform file
 
-## Definition of "hardware verified"
+## Definition of "hardware functional"
 
 The README status may be changed from design-stage only when:
 
@@ -69,3 +83,9 @@ The README status may be changed from design-stage only when:
 2. Gates 0 through 6 pass on named hardware revisions.
 3. The exact tested FPGA bitstream can be reproduced from a tagged commit.
 4. Known limitations and measurement conditions are documented.
+
+## Definition of "calibrated and characterized"
+
+Only use this stronger description when hardware-functional criteria pass and
+the committed validation record also contains traceable DC gain/offset,
+timebase error, noise, bandwidth, aliasing, and tested input-range results.

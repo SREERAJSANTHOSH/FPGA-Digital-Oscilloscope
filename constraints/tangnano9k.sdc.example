@@ -1,0 +1,20 @@
+# Tang Nano 9K timing-constraint TEMPLATE.
+# Copy this file to the Gowin project, review it with the generated rPLL, and
+# keep the final constraint file with the hardware validation record.
+
+# The onboard oscillator is nominally 27 MHz.
+create_clock -name clk_27m -period 37.037 [get_ports {clk_27m}]
+
+# TODO: verify that Gowin imports the generated rPLL clock constraint and that
+# the 25.2 MHz pixel clock appears in the timing report with a 39.683 ns period.
+# Do not guess a hierarchical PLL pin path here; it depends on the exact IP
+# wrapper produced by the installed Gowin EDA release.
+
+# TODO: after selecting the exact ADC module and sampling edge, add its
+# clock-to-output-derived input delays and the FPGA-to-ADC clock output delay.
+# These values must come from the module schematic, ADC data sheet, PCB/wiring
+# skew, chosen FPGA I/O registers, and measured clock integrity.
+
+# TODO: review CDC paths in the ready/bank/acknowledge synchronizers. Apply
+# narrow exceptions only to the intended synchronizer stages after Gowin names
+# and preserves them; never use a broad false path between both clock domains.

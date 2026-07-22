@@ -3,12 +3,31 @@ VVP ?= vvp
 
 SIM_BUILD := build/sim
 TRIGGER_SIM := $(SIM_BUILD)/tb_trigger_capture
+TRIGGER_BOUNDS_SIM := $(SIM_BUILD)/tb_trigger_capture_bounds
+TIMEBASE_SIM := $(SIM_BUILD)/tb_timebase_divider
+VGA_SIM := $(SIM_BUILD)/tb_vga_controller
+BUFFER_SIM := $(SIM_BUILD)/tb_sample_buffer
+CDC_SIM := $(SIM_BUILD)/tb_event_cdc
+RENDERER_SIM := $(SIM_BUILD)/tb_waveform_renderer
+DISPLAY_BANK_SIM := $(SIM_BUILD)/tb_display_bank_controller
+PATTERN_SIM := $(SIM_BUILD)/tb_vga_test_pattern
+RESET_SIM := $(SIM_BUILD)/tb_reset_sync
+DEBOUNCE_SIM := $(SIM_BUILD)/tb_debounce
+ADC_SIM := $(SIM_BUILD)/tb_adc_interface
+SYNC_PIPE_SIM := $(SIM_BUILD)/tb_vga_sync_pipeline
+VGA_BRINGUP_SIM := $(SIM_BUILD)/tb_vga_bringup_top
+TOP_SIM := $(SIM_BUILD)/tb_top
 
-.PHONY: all test test-trigger clean sine-rom
+.PHONY: all test test-trigger test-trigger-bounds test-timebase test-vga test-buffer test-cdc \
+	test-renderer test-display-bank test-pattern test-reset test-debounce test-adc \
+	test-sync-pipeline test-vga-bringup test-top clean sine-rom
 
 all: test
 
-test: test-trigger
+test: test-trigger test-trigger-bounds test-timebase test-vga test-buffer test-cdc test-renderer \
+	test-display-bank test-pattern test-reset test-debounce test-adc test-sync-pipeline \
+	test-vga-bringup test-top
+	@echo "ALL TESTS PASSED"
 
 $(SIM_BUILD):
 	mkdir -p $(SIM_BUILD)
@@ -18,6 +37,96 @@ test-trigger: | $(SIM_BUILD)
 		-o $(TRIGGER_SIM) \
 		sim/tb_trigger_capture.v rtl/trigger_capture.v
 	cd $(SIM_BUILD) && $(VVP) ./tb_trigger_capture
+
+test-trigger-bounds: | $(SIM_BUILD)
+	$(IVERILOG) -g2012 -Wall -s tb_trigger_capture_bounds \
+		-o $(TRIGGER_BOUNDS_SIM) \
+		sim/tb_trigger_capture_bounds.v rtl/trigger_capture.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_trigger_capture_bounds
+
+test-timebase: | $(SIM_BUILD)
+	$(IVERILOG) -g2012 -Wall -s tb_timebase_divider \
+		-o $(TIMEBASE_SIM) \
+		sim/tb_timebase_divider.v rtl/timebase_divider.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_timebase_divider
+
+test-vga: | $(SIM_BUILD)
+	$(IVERILOG) -g2012 -Wall -s tb_vga_controller \
+		-o $(VGA_SIM) \
+		sim/tb_vga_controller.v rtl/vga_controller.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_vga_controller
+
+test-buffer: | $(SIM_BUILD)
+	$(IVERILOG) -g2012 -Wall -s tb_sample_buffer \
+		-o $(BUFFER_SIM) \
+		sim/tb_sample_buffer.v rtl/sample_buffer.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_sample_buffer
+
+test-cdc: | $(SIM_BUILD)
+	$(IVERILOG) -g2012 -Wall -s tb_event_cdc \
+		-o $(CDC_SIM) \
+		sim/tb_event_cdc.v rtl/event_cdc.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_event_cdc
+
+test-renderer: | $(SIM_BUILD)
+	$(IVERILOG) -g2012 -Wall -s tb_waveform_renderer \
+		-o $(RENDERER_SIM) \
+		sim/tb_waveform_renderer.v rtl/waveform_renderer.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_waveform_renderer
+
+test-display-bank: | $(SIM_BUILD)
+	$(IVERILOG) -g2012 -Wall -s tb_display_bank_controller \
+		-o $(DISPLAY_BANK_SIM) \
+		sim/tb_display_bank_controller.v rtl/display_bank_controller.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_display_bank_controller
+
+test-pattern: | $(SIM_BUILD)
+	$(IVERILOG) -g2012 -Wall -s tb_vga_test_pattern \
+		-o $(PATTERN_SIM) \
+		sim/tb_vga_test_pattern.v rtl/vga_test_pattern.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_vga_test_pattern
+
+test-reset: | $(SIM_BUILD)
+	$(IVERILOG) -g2012 -Wall -s tb_reset_sync \
+		-o $(RESET_SIM) \
+		sim/tb_reset_sync.v rtl/reset_sync.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_reset_sync
+
+test-debounce: | $(SIM_BUILD)
+	$(IVERILOG) -g2012 -Wall -s tb_debounce \
+		-o $(DEBOUNCE_SIM) \
+		sim/tb_debounce.v rtl/debounce.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_debounce
+
+test-adc: | $(SIM_BUILD)
+	$(IVERILOG) -g2012 -Wall -s tb_adc_interface \
+		-o $(ADC_SIM) \
+		sim/tb_adc_interface.v rtl/adc_interface.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_adc_interface
+
+test-sync-pipeline: | $(SIM_BUILD)
+	$(IVERILOG) -g2012 -Wall -s tb_vga_sync_pipeline \
+		-o $(SYNC_PIPE_SIM) \
+		sim/tb_vga_sync_pipeline.v rtl/vga_sync_pipeline.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_vga_sync_pipeline
+
+test-vga-bringup: | $(SIM_BUILD)
+	$(IVERILOG) -g2012 -Wall -s tb_vga_bringup_top \
+		-o $(VGA_BRINGUP_SIM) \
+		sim/tb_vga_bringup_top.v sim/Gowin_rPLL_model.v \
+		rtl/vga_bringup_top.v rtl/reset_sync.v rtl/vga_controller.v \
+		rtl/vga_test_pattern.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_vga_bringup_top
+
+test-top: | $(SIM_BUILD)
+	$(IVERILOG) -g2012 -Wall -s tb_top \
+		-o $(TOP_SIM) \
+		sim/tb_top.v sim/Gowin_rPLL_model.v \
+		rtl/top.v rtl/reset_sync.v rtl/debounce.v rtl/timebase_divider.v \
+		rtl/adc_interface.v rtl/event_cdc.v rtl/trigger_capture.v \
+		rtl/vga_controller.v rtl/display_bank_controller.v \
+		rtl/sample_buffer.v rtl/waveform_renderer.v rtl/vga_sync_pipeline.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_top
 
 sine-rom:
 	python3 scripts/gen_sine_rom.py

@@ -5,7 +5,7 @@
 - Gowin EDA Education and Gowin Programmer, or a supported open-source Gowin
   flow
 - Tang Nano 9K USB/JTAG drivers
-- Icarus Verilog for the included simulation
+- Icarus Verilog for the included self-checking simulation suite
 - GTKWave for optional waveform inspection
 - Python 3 for the sine-ROM generator
 - Optional: `openFPGALoader` for command-line programming
@@ -22,11 +22,13 @@ make test
 Expected final line:
 
 ```text
-PASS: trigger capture, hold, and bank swap
+ALL TESTS PASSED
 ```
 
-Open `build/sim/trigger_capture.vcd` in GTKWave when you want to inspect the
-state transition and write addresses.
+This runs 15 benches, including trigger bounds, CDC/bank ownership, full VGA
+timing, renderer/sync latency, and top-level PLL-loss recovery. Open
+`build/sim/trigger_capture.vcd` in GTKWave when you want to inspect trigger
+state and write addresses.
 
 ## 2. Prove the basic board flow
 
@@ -43,7 +45,8 @@ Sipeed's official example repository is:
 2. Select device `GW1NR-LV9QN88PC6/I5`.
 3. Add every `.v` file in `rtl/` except generated `sine_rom.v` unless you are
    performing the fake-waveform step.
-4. Set `top` as the top-level module.
+4. Set `vga_bringup_top` for ADC-independent display bring-up. Change to `top`
+   only after the PLL, timing, constraints, and test patterns work.
 
 ## 4. Generate the pixel PLL
 
@@ -67,6 +70,7 @@ Copy the template to a working file:
 
 ```sh
 cp constraints/tangnano9k.cst.example constraints/tangnano9k.cst
+cp constraints/tangnano9k.sdc.example constraints/tangnano9k.sdc
 ```
 
 Fill every external `TODO` using:
@@ -78,6 +82,9 @@ Fill every external `TODO` using:
 
 Avoid pins used by onboard flash, HDMI, JTAG, DONE/MODE functions, or a bank
 with an incompatible I/O voltage. Then add the completed `.cst` to the project.
+Add the `.sdc` as well: it constrains the known 27 MHz input clock and leaves
+the generated pixel clock, ADC I/O delays, and narrowly scoped CDC exceptions
+as explicit review items rather than guessed paths or numbers.
 
 ## 6. Build and inspect reports
 
@@ -92,6 +99,18 @@ Run synthesis and place-and-route. Before programming, confirm:
 
 ## 7. Bring up VGA without the ADC
 
+Build `vga_bringup_top` and select its `PATTERN_MODE` parameter:
+
+| Mode | Pattern |
+| ---: | --- |
+| 0 | Eight vertical color bars |
+| 1 | Grid and center reference |
+| 2 | Border and diagonals |
+| 3 | Full-screen white |
+
+Verify all four modes before using sample memory. Then generate the fake
+waveform:
+
 Generate the fake waveform:
 
 ```sh
@@ -101,10 +120,9 @@ python3 scripts/gen_sine_rom.py
 Temporarily connect `sine_rom` to the renderer in a small test top. Bring up in
 this order:
 
-1. Solid color
-2. Color bars
-3. Grid
-4. Generated sine trace
+1. Test-pattern top
+2. Generated sine trace
+3. Full live-capture top
 
 Only after the display is stable should the ADC path be connected.
 

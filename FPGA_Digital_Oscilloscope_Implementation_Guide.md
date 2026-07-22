@@ -2,8 +2,7 @@
 
 **Target:** Sipeed Tang Nano 9K (`GW1NR-LV9QN88PC6/I5`)
 
-**Design stage:** RTL starter implementation; physical hardware not yet
-validated
+**Design stage:** Corrected RTL baseline; physical hardware not yet validated
 
 **Purpose:** Turn the repository into a reproducible, safely tested,
 single-channel FPGA oscilloscope before attempting the features in
@@ -45,7 +44,7 @@ The checked-in base design has these intended properties:
 | Memory | Two 1024 x 8 ping-pong banks |
 | Display | 640 x 480 VGA timing from a 25.2 MHz pixel clock |
 | Color depth | One bit each for red, green, and blue |
-| Verification | One self-checking Icarus Verilog trigger/capture test |
+| Verification | 15 self-checking Icarus Verilog testbenches; execution still required |
 
 This is deliberately smaller than the attached generic design proposal. The
 following proposal details are **not** valid for this repository:
@@ -87,13 +86,16 @@ flowchart LR
     TRIG -->|"write inactive bank"| RAM["sample_buffer\n2 x 1024 x 8"]
 
     subgraph PIX["25.2 MHz pixel domain"]
-        RENDER["waveform_renderer"] --> TIMING["vga_controller"]
+        BANK["display_bank_controller"] --> RENDER["waveform_renderer"]
+        TIMING["vga_controller"] -->|"coordinates"| RENDER
+        TIMING --> SYNC["vga_sync_pipeline"]
     end
 
+    TRIG -->|"ready toggle + stable bank"| BANK
     RAM -->|"registered read"| RENDER
-    TIMING --> VGA["RGB + HSYNC + VSYNC"]
-    RENDER --> VGA
-    TIMING -->|"frame adoption event"| CDC["event_cdc"]
+    SYNC -->|"aligned HSYNC + VSYNC"| VGA["VGA output"]
+    RENDER -->|"RGB"| VGA
+    BANK -->|"bank-adopted pulse"| CDC["event_cdc"]
     CDC --> TRIG
 ```
 
@@ -106,8 +108,10 @@ flowchart LR
 4. `trigger_capture` first observes a sample below code 128, then accepts a
    rising crossing at or above 128.
 5. The crossing sample is written at address zero, followed by 639 samples.
-6. The completed bank is published and held stable.
-7. The pixel domain adopts the bank only at `frame_start`.
+6. The completed bank is published, held stable, and announced by toggling
+   `frame_ready_toggle` one acquisition clock later.
+7. The pixel domain adopts the bank at the final blank pixel of the frame, so
+   the first visible-column read already uses the new bank.
 8. The adoption acknowledgement crosses back to the acquisition domain, which
    then arms the next capture in the other bank.
 
@@ -266,17 +270,20 @@ Generate `Gowin_rPLL` in the installed Gowin EDA version and confirm that its
 
 ### 4.2 Reset behavior
 
-The external button asserts reset asynchronously. [rtl/reset_sync.v](rtl/reset_sync.v)
-releases reset synchronously in each domain. Pixel reset remains asserted until
-the PLL reports lock.
+The external button asserts reset asynchronously. Loss of PLL lock also asserts
+the shared system reset, so acquisition ownership, the pixel display state, and
+the handshake return to the same reset epoch. [rtl/reset_sync.v](rtl/reset_sync.v)
+then releases reset synchronously in each domain after the button is released
+and the PLL reports lock.
 
 Required rules:
 
 - Every domain gets its own reset synchronizer.
 - State machines, ownership bits, and event toggles start from compatible
   states.
-- PLL lock is not used as an ordinary data signal without the reset policy.
-- Test repeated reset assertion during idle, capture, hold, and frame boundary.
+- PLL loss resets both cooperating domains rather than only the pixel side.
+- Test reset and PLL loss during idle, capture, hold, and frame boundaries;
+  require a clean new capture after relock.
 
 ### 4.3 Ping-pong memory
 
@@ -289,9 +296,10 @@ locations are reserved by the physical memory shape and are not extra capture
 history. A synchronous read means data for address `n` arrives one read-clock
 cycle later. Coordinate and video-enable pipelines must match that latency.
 
-After synthesis, inspect the technology report:
+The behavioral RTL is intended to infer Gowin BSRAM, but simulation cannot
+prove that mapping. After synthesis, inspect the technology report:
 
-- memory maps to Gowin BSRAM rather than thousands of flip-flops
+- the report shows memory mapped to Gowin BSRAM rather than thousands of flip-flops
 - read and write clocks/ports use a supported configuration
 - no write occurs to the displayed bank
 - read-during-write behavior is irrelevant by ownership, not by assumption
@@ -300,16 +308,24 @@ After synthesis, inspect the technology report:
 
 The memory carries the sample payload. Control crosses separately:
 
-1. `published_bank` remains stable while the acquisition controller is held.
-2. Two pixel-domain registers synchronize that stable single-bit bank value.
-3. The pixel side changes `display_bank` only at the first pixel of a frame.
-4. `event_cdc` converts that adoption pulse into a toggle, synchronizes it, and
-   reconstructs one acknowledgement pulse in the acquisition domain.
+1. Acquisition stores `published_bank`, waits one source clock for it to
+   settle, and toggles `frame_ready_toggle`.
+2. Pixel-domain registers synchronize both the ready toggle and its bundled,
+   stable one-bit bank value.
+3. `display_bank_controller` adopts a new bank only at `frame_end`, the final
+   blank pixel before the next frame, and asserts `display_valid` after the
+   first complete record.
+4. `event_cdc` converts the one-cycle `bank_adopted` pulse into a toggle,
+   synchronizes it, and reconstructs exactly one `frame_ack` pulse in the
+   acquisition domain.
 
 A two-flop synchronizer is suitable for a stable single-bit level, not an
-arbitrary multi-bit sample bus. If the design later adds a trigger address,
-settings bus, or measurement snapshot, use a stable-payload handshake or RAM;
-do not synchronize each bit independently.
+arbitrary multi-bit sample bus. The ready toggle supplies the event; the bank
+bit is bundled data that remains stable until acknowledgement. If the design
+later adds a trigger address, settings bus, or measurement snapshot, use a
+stable-payload handshake or RAM; do not synchronize each bit independently.
+RTL simulation checks the protocol, but cannot model analog metastability or
+replace CDC constraints and timing analysis.
 
 ## 5. RTL module guide
 
@@ -320,20 +336,24 @@ from the draft over these files.
 | --- | --- | --- | --- |
 | [rtl/reset_sync.v](rtl/reset_sync.v) | Each domain | Async assertion, synchronous reset release | Included |
 | [rtl/debounce.v](rtl/debounce.v) | 27 MHz | Synchronize/debounce timebase button | Included |
-| [rtl/timebase_divider.v](rtl/timebase_divider.v) | 27 MHz | Stored-sample enable for five decimations | Included |
+| [rtl/timebase_divider.v](rtl/timebase_divider.v) | 27 MHz | Stored-sample enable; deferred changes during capture | Included |
 | [rtl/adc_interface.v](rtl/adc_interface.v) | 27 MHz | Register selected ADC words | Included; board timing unverified |
-| [rtl/trigger_capture.v](rtl/trigger_capture.v) | 27 MHz | Arm, rising trigger, 640 writes, bank publication | Included; unit test exists |
+| [rtl/trigger_capture.v](rtl/trigger_capture.v) | 27 MHz | Arm, rising trigger, bounded writes, bank publication | Included; boundary tests exist |
 | [rtl/sample_buffer.v](rtl/sample_buffer.v) | Both | Two-bank dual-clock sample memory | Included; inference unverified |
 | [rtl/event_cdc.v](rtl/event_cdc.v) | Both | Display-bank adoption acknowledgement | Included |
-| [rtl/vga_controller.v](rtl/vga_controller.v) | 25.2 MHz | 800 x 525 raster and active-low sync | Included |
-| [rtl/waveform_renderer.v](rtl/waveform_renderer.v) | 25.2 MHz | Grid, center line, and connected trace | Included |
+| [rtl/display_bank_controller.v](rtl/display_bank_controller.v) | 25.2 MHz | Ready/bank synchronization and boundary-safe adoption | Included |
+| [rtl/vga_controller.v](rtl/vga_controller.v) | 25.2 MHz | 800 x 525 raster, frame boundary, and raw sync | Included |
+| [rtl/waveform_renderer.v](rtl/waveform_renderer.v) | 25.2 MHz | Grid, center line, connected trace, validity gating | Included |
+| [rtl/vga_sync_pipeline.v](rtl/vga_sync_pipeline.v) | 25.2 MHz | Align HSYNC/VSYNC with two-cycle RGB path | Included |
+| [rtl/vga_test_pattern.v](rtl/vga_test_pattern.v) | Combinational | ADC-independent bars, grid, and geometry patterns | Included |
+| [rtl/vga_bringup_top.v](rtl/vga_bringup_top.v) | 25.2 MHz | Minimal PLL/VGA hardware bring-up top | Included; generated PLL required |
 | [rtl/top.v](rtl/top.v) | Both | PLL, reset, controls, ownership, and integration | Included; generated PLL required |
 
 ### 5.1 `timebase_divider`
 
 The ADC always converts at 27 MHz. Only stored samples are decimated:
 
-| Setting | Decimation | Stored-sample rate | Nominal 640-sample duration |
+| Setting | Decimation | Stored-sample rate | Nominal acquisition time `640/Fs` |
 | ---: | ---: | ---: | ---: |
 | 0 | 1 | 27.000 MHz | 23.70 us |
 | 1 | 4 | 6.750 MHz | 94.81 us |
@@ -342,7 +362,13 @@ The ADC always converts at 27 MHz. Only stored samples are decimated:
 | 4 | 256 | 105.469 kHz | 6.068 ms |
 
 These are nominal digital intervals, not calibrated seconds/div values. The
-analog bandwidth and aliasing behavior do not automatically follow the selected
+time from the first sample to the last is `639/Fs`; `640/Fs` is the acquisition
+time including all sample intervals. A timebase-button change during an active
+capture is queued and applied after the capture is acknowledged, so one record
+never mixes two decimation rates. An immediate change while waiting for a
+trigger pulses `setting_changed`; `trigger_capture` discards any code already
+in the ADC register pipeline and arms again at the new cadence. The analog
+bandwidth and aliasing behavior do not automatically follow the selected
 stored-sample rate.
 
 ### 5.2 `trigger_capture`
@@ -366,6 +392,8 @@ Important conventions:
 - `SAMPLE_COUNT=640`; addresses 0–639 must be written exactly once.
 - No writes are allowed in `Hold`.
 - `published_bank` changes only when the complete record exists.
+- `frame_ready_toggle` announces that complete record after the bundled bank
+  value has been stable for one acquisition clock.
 - The next write bank is the opposite of the last published bank.
 
 The base controller has no pre-trigger history, hysteresis, auto timeout,
@@ -384,15 +412,19 @@ The timing totals are:
 | Back porch | 48 | 33 |
 | Total | 800 | 525 |
 
-At 25.2 MHz this is a nominal 60 Hz frame rate. HSYNC and VSYNC are active-low.
-Test every interval and the `frame_start` pulse before relying on monitor
-tolerance.
+At 25.2 MHz this is exactly 60.000 Hz from the nominal digital clocks and totals.
+HSYNC and VSYNC are active-low. Test every interval, `frame_start`, and
+`frame_end` before relying on monitor tolerance.
 
 ### 5.4 `waveform_renderer`
 
 The renderer requests buffer address `pixel_x`, delays pixel coordinates and
 display enable for the registered memory response, and connects adjacent
-sample heights with a vertical segment. Its current one-bit colors are:
+sample heights with a vertical segment. RGB has two pixel clocks of total
+latency relative to the raw raster, so `vga_sync_pipeline` delays HSYNC and
+VSYNC by the same amount. The trace is suppressed until `display_valid` proves
+that a complete capture has been adopted; the deterministic grid remains
+visible during startup. Its current one-bit colors are:
 
 - green trace
 - blue grid
@@ -409,6 +441,9 @@ ends of the range.
 
 Use the Gowin `.cst` template at
 [constraints/tangnano9k.cst.example](constraints/tangnano9k.cst.example).
+Use the timing template at
+[constraints/tangnano9k.sdc.example](constraints/tangnano9k.sdc.example) for
+the known 27 MHz input constraint and explicit PLL/ADC/CDC review items.
 Do not add the Basys 3 `.xdc` block from the attached draft; those package pins
 belong to a different board and vendor.
 
@@ -441,7 +476,7 @@ AI assistant invent physical pin assignments.
 
 ## 7. Simulation workflow
 
-### 7.1 Current automated test
+### 7.1 Automated test suite
 
 Install Icarus Verilog and run:
 
@@ -449,39 +484,44 @@ Install Icarus Verilog and run:
 make test
 ```
 
-The current test compiles [sim/tb_trigger_capture.v](sim/tb_trigger_capture.v)
-with [rtl/trigger_capture.v](rtl/trigger_capture.v). It checks:
+The aggregate runs 15 self-checking benches:
 
-- arming below threshold
-- one rising crossing
-- exactly the configured number of writes
-- sequential addresses from zero
-- hold behavior and no writes while held
-- frame acknowledgement
-- alternating banks
+| Testbench | Principal checks |
+| --- | --- |
+| `tb_reset_sync.v` | Asynchronous assertion and synchronous release |
+| `tb_debounce.v` | Stable-level filtering and one-cycle press pulse |
+| `tb_adc_interface.v` | Sample-valid gating and registered ADC code |
+| `tb_timebase_divider.v` | All five intervals, wrap, reset, deferred change, change pulse |
+| `tb_trigger_capture.v` | Trigger, pipeline rearm, exact writes, hold, ready/ack, banks |
+| `tb_trigger_capture_bounds.v` | Counts 1, 2, 640, and 1024; gaps and threshold edges |
+| `tb_sample_buffer.v` | Bank isolation and registered dual-clock reads |
+| `tb_event_cdc.v` | Toggle event transfer without duplication |
+| `tb_display_bank_controller.v` | Bundled ready/bank adoption, validity, and reset epoch |
+| `tb_vga_controller.v` | Complete raster, porches, sync polarity, and boundary pulses |
+| `tb_waveform_renderer.v` | Two-cycle latency, colors, blanking, validity, connected trace |
+| `tb_vga_sync_pipeline.v` | Exact two-clock HSYNC/VSYNC alignment |
+| `tb_vga_test_pattern.v` | Deterministic bars, grid, border, and blanking |
+| `tb_vga_bringup_top.v` | PLL/reset integration, RGB blanking, bars, and recovery |
+| `tb_top.v` | Capture-to-display integration, bank safety, PLL loss and recovery |
 
-The expected final line is:
+Every bench has a watchdog and exits nonzero on a failed assertion. The
+aggregate expected final line is:
 
 ```text
-PASS: trigger capture, hold, and bank swap
+ALL TESTS PASSED
 ```
 
-The simulation produces `build/sim/trigger_capture.vcd` for optional GTKWave
-inspection. GitHub Actions runs the same `make test` command on pushes and pull
-requests.
+The trigger simulation produces `build/sim/trigger_capture.vcd` for optional
+GTKWave inspection. GitHub Actions runs `make -k test` on pushes and pull
+requests; keep-going mode reports any later failing bench too. The suite is
+included in the repository, but its runtime result must remain marked pending
+on machines where Icarus Verilog is not installed.
 
-### 7.2 Tests to add before hardware claims
+Passing RTL simulation is a functional gate only. It does not prove analog CDC
+metastability margins, FPGA timing closure, BSRAM inference, PLL implementation,
+ADC source-synchronous timing, electrical safety, or calibrated hardware.
 
-| Testbench | Required checks |
-| --- | --- |
-| `tb_timebase_divider.v` | All five periods, setting wrap, step priority, reset |
-| `tb_vga_controller.v` | Every porch/sync interval, polarity, totals, frame pulse |
-| `tb_waveform_renderer.v` | Registered-read latency, blanking, grid, endpoints, connected trace |
-| `tb_event_cdc.v` | No lost/duplicated events across unrelated clock phases |
-| `tb_sample_buffer.v` | Bank isolation and registered read behavior |
-| `tb_top.v` | Behavioral PLL, both domains, capture-to-frame acknowledgement |
-
-### 7.3 Synthetic ADC waveform
+### 7.2 Synthetic ADC waveform
 
 For simulation, use either [scripts/gen_sine_rom.py](scripts/gen_sine_rom.py)
 or a correctly declared lookup-table array:
@@ -565,12 +605,13 @@ timing report.
 
 ### Gate 4 — Bring up VGA without the ADC
 
-Start with output that is independent of sample memory:
+Build [rtl/vga_bringup_top.v](rtl/vga_bringup_top.v), which is independent of
+the ADC and sample memory. Select its compile-time `PATTERN_MODE` and verify:
 
-1. black screen with valid sync
-2. full-screen solid colors
-3. vertical color bars
-4. reticle/grid
+1. vertical color bars
+2. grid and center reference
+3. border and diagonals
+4. full-screen white for level and resistor checks
 
 Then generate the fake waveform source:
 
@@ -578,7 +619,8 @@ Then generate the fake waveform source:
 python3 scripts/gen_sine_rom.py
 ```
 
-Use a small, reviewable test top to connect the generated ROM to the renderer.
+After those patterns pass, use a small, reviewable test top to connect the
+generated ROM to the renderer.
 The generated `rtl/sine_rom.v` is intentionally ignored because it is a build
 artifact; reproduce it from the script.
 
@@ -742,7 +784,7 @@ the advanced implementation after those features exist.
 | Flat code 0 or 255 | ADC supplies/reference, input outside span, missing ground, bus order |
 | Random or sparkling trace | ADC clock integrity, setup/hold, breadboard wiring, rail noise, grounding |
 | Trace scrolls | Signal does not cross code 128 correctly, trigger sequence, source stability |
-| Capture freezes permanently | Frame-start generation, published-bank synchronizer, `event_cdc` acknowledgement |
+| Capture freezes permanently | Ready toggle, stable bank, `frame_end`, adoption pulse, shared reset epoch, acknowledgement |
 | Memory consumes many registers | Unsupported inference template or memory mode; inspect Gowin synthesis report |
 | Timebase button skips | Debounce/reset/pin assignment and active-low wiring |
 
@@ -763,7 +805,8 @@ The base repository currently has these limitations:
 - no calibrated volts/div or seconds/div
 - no anti-alias filter tied automatically to decimation
 - one-bit RGB output
-- only the trigger/capture module has a self-checking testbench
+- 15 self-checking benches are included, but must be executed with Icarus or CI
+- RTL simulation does not prove physical CDC, timing closure, or BSRAM mapping
 - no UART export, FFT, measurements, cursors, encoder UI, XY mode, or DVI output
 - no isolation or certified input protection
 
@@ -777,19 +820,21 @@ DVI-compatible output.
 
 ## 12. Definition of done
 
-- [ ] `make test` passes from a clean checkout
+- [ ] All 15 benches pass with `make test` from a clean checkout
+- [ ] Reset and PLL-loss recovery pass during capture and hold
 - [ ] LED/toolchain and PLL gates are documented
 - [ ] Monitor locks to a verified 640 x 480 test pattern
 - [ ] Generated sine waveform aligns with the grid
 - [ ] Exact ADC module, supplies, reference, input span, and coding are recorded
 - [ ] External pin constraints match the reviewed wiring worksheet
+- [ ] No active constraint `TODO`s, unconstrained clocks, or unconstrained ports remain
 - [ ] ADC bus timing is constrained and timing analysis passes
 - [ ] Gowin reports the intended BSRAM implementation
 - [ ] Safe DC inputs produce monotonic codes
 - [ ] A safe periodic waveform appears stationary after triggering
 - [ ] All five timebase settings are tested
 - [ ] Calibration and bandwidth/noise characterization are committed
-- [ ] A clean checkout reproduces the demonstrated bitstream
+- [ ] A tagged clean checkout reproduces the demonstrated bitstream
 - [ ] README project status and limitations match the evidence
 
 Until every hardware-dependent item is supported by measurements and reports,

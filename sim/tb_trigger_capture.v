@@ -9,6 +9,7 @@ module tb_trigger_capture;
     reg [7:0] sample;
     reg sample_valid;
     reg [7:0] trigger_level;
+    reg rearm;
     reg frame_ack;
 
     wire wr_en;
@@ -16,6 +17,7 @@ module tb_trigger_capture;
     wire [9:0] wr_addr;
     wire [7:0] wr_data;
     wire published_bank;
+    wire frame_ready_toggle;
     wire triggered;
 
     integer write_count;
@@ -30,12 +32,14 @@ module tb_trigger_capture;
         .sample         (sample),
         .sample_valid   (sample_valid),
         .trigger_level  (trigger_level),
+        .rearm          (rearm),
         .frame_ack      (frame_ack),
         .wr_en          (wr_en),
         .wr_bank        (wr_bank),
         .wr_addr        (wr_addr),
         .wr_data        (wr_data),
         .published_bank (published_bank),
+        .frame_ready_toggle(frame_ready_toggle),
         .triggered      (triggered)
     );
 
@@ -82,6 +86,7 @@ module tb_trigger_capture;
         sample = 8'd0;
         sample_valid = 1'b0;
         trigger_level = 8'd100;
+        rearm = 1'b0;
         frame_ack = 1'b0;
         write_count = 0;
         expected_addr = 0;
@@ -94,9 +99,34 @@ module tb_trigger_capture;
         @(negedge clk);
         reset = 1'b0;
 
-        // Arm below the threshold, then capture the crossing plus 7 samples.
+        // A timebase change flushes a crossing already waiting in the ADC
+        // pipeline, preventing sample zero from using the previous cadence.
         push_sample(8'd90);
-        push_sample(8'd110);
+        @(negedge clk);
+        sample = 8'd110;
+        sample_valid = 1'b1;
+        rearm = 1'b1;
+        @(negedge clk);
+        sample_valid = 1'b0;
+        rearm = 1'b0;
+        repeat (2) @(posedge clk);
+        if (write_count != 0 || triggered !== 1'b0) begin
+            $display("FAIL: rearm did not flush a pipelined crossing");
+            $fatal(1);
+        end
+
+        // Arm again, then capture the crossing plus 7 samples.
+        push_sample(8'd90);
+        @(negedge clk);
+        sample = 8'd110;
+        sample_valid = 1'b1;
+        #1;
+        if (triggered !== 1'b1) begin
+            $display("FAIL: triggered did not freeze the timebase on the crossing cycle");
+            $fatal(1);
+        end
+        @(negedge clk);
+        sample_valid = 1'b0;
         push_sample(8'd111);
         push_sample(8'd112);
         push_sample(8'd113);
@@ -115,11 +145,19 @@ module tb_trigger_capture;
             $display("FAIL: first frame was not published and held");
             $fatal(1);
         end
+        if (frame_ready_toggle !== 1'b1) begin
+            $display("FAIL: first frame did not toggle ready");
+            $fatal(1);
+        end
 
         // Extra samples must not modify the held frame.
         push_sample(8'd120);
         if (write_count != TEST_SAMPLES) begin
             $display("FAIL: write occurred while capture was held");
+            $fatal(1);
+        end
+        if (frame_ready_toggle !== 1'b1) begin
+            $display("FAIL: ready toggled more than once while held");
             $fatal(1);
         end
 
@@ -146,9 +184,19 @@ module tb_trigger_capture;
             $display("FAIL: second bank was not published");
             $fatal(1);
         end
+        if (frame_ready_toggle !== 1'b0) begin
+            $display("FAIL: second frame did not toggle ready");
+            $fatal(1);
+        end
 
-        $display("PASS: trigger capture, hold, and bank swap");
+        $display("ALL TESTS PASSED: tb_trigger_capture");
         $finish;
+    end
+
+    initial begin
+        #10000;
+        $display("FAIL: trigger_capture watchdog timeout");
+        $fatal(1);
     end
 endmodule
 

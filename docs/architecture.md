@@ -13,14 +13,20 @@ flowchart LR
     end
 
     ADC --> ADCIF
-    CAP -->|"write inactive bank"| RAM["sample_buffer\nping-pong dual-port BSRAM"]
+    CAP -->|"write inactive bank"| RAM["sample_buffer\n2 x 1024 x 8; 640 used"]
 
     subgraph VIDEO["25.2 MHz pixel domain"]
-        RENDER["waveform_renderer"] --> TIMING["vga_controller"]
+        BANK["display_bank_controller"] --> RENDER["waveform_renderer"]
+        TIMING["vga_controller"] -->|"coordinates"| RENDER
+        TIMING --> SYNC["vga_sync_pipeline"]
     end
 
+    CAP -->|"ready toggle + stable bank"| BANK
     RAM -->|"read published bank"| RENDER
-    TIMING --> VGA["RGB + HSYNC + VSYNC"]
+    RENDER -->|"RGB"| VGA["VGA output"]
+    SYNC -->|"aligned HSYNC + VSYNC"| VGA
+    BANK -->|"adopted event"| ACK["event_cdc"]
+    ACK --> CAP
 ```
 
 The design deliberately separates acquisition from display. The ADC is
@@ -33,13 +39,17 @@ clocked continuously at 27 MHz. A capture-enable pulse selects every 1st, 4th,
 | --- | --- | --- |
 | `reset_sync` | Each domain | Asynchronous reset assertion and synchronous release |
 | `debounce` | 27 MHz | Synchronize/debounce the timebase button |
-| `timebase_divider` | 27 MHz | Generate the stored-sample cadence |
+| `timebase_divider` | 27 MHz | Generate cadence and defer setting changes during capture |
 | `adc_interface` | 27 MHz | Register selected 8-bit conversions |
 | `trigger_capture` | 27 MHz | Arm, detect a rising crossing, capture 640 samples, publish a bank |
 | `sample_buffer` | Both | Two-bank, dual-clock sample memory |
-| `event_cdc` | Both | Carry the display frame event into acquisition safely |
+| `event_cdc` | Both | Carry the bank-adoption acknowledgement into acquisition |
+| `display_bank_controller` | 25.2 MHz | Synchronize publication and adopt at a safe frame boundary |
 | `vga_controller` | 25.2 MHz | Generate 640 x 480 timing and pixel coordinates |
 | `waveform_renderer` | 25.2 MHz | Map samples to pixels and draw trace/grid colors |
+| `vga_sync_pipeline` | 25.2 MHz | Match HSYNC/VSYNC to the two-cycle RGB latency |
+| `vga_test_pattern` | Combinational | Deterministic ADC-independent display patterns |
+| `vga_bringup_top` | 25.2 MHz | Minimal PLL/VGA hardware bring-up integration |
 | `top` | Both | PLL, control, CDC, and module integration |
 
 ## Acquisition sequence
@@ -55,7 +65,8 @@ stateDiagram-v2
 
 The crossing sample is stored at address zero. `Capture` writes the remaining
 639 samples. At completion, `published_bank` changes to the newly completed
-bank and remains stable until a later capture completes.
+bank; one acquisition clock later `frame_ready_toggle` changes. Both remain
+stable until the display acknowledges adoption.
 
 The current trigger is fixed at mid-scale (`8'd128`) and has no hysteresis.
 Adjustable level, slope selection, hysteresis, and pre-trigger history are
@@ -63,7 +74,7 @@ planned enhancements.
 
 ## Timebase settings
 
-| Setting | Decimation | Stored-sample rate at 27 MHz | Span for 640 samples |
+| Setting | Decimation | Stored-sample rate at 27 MHz | Acquisition time `640/Fs` |
 | ---: | ---: | ---: | ---: |
 | 0 | 1 | 27.000 MHz | 23.70 us |
 | 1 | 4 | 6.750 MHz | 94.81 us |
@@ -71,30 +82,40 @@ planned enhancements.
 | 3 | 64 | 421.875 kHz | 1.517 ms |
 | 4 | 256 | 105.469 kHz | 6.068 ms |
 
-These are nominal digital capture intervals. They are not yet calibrated
-seconds/div values and do not include analog-front-end bandwidth or ADC
-aperture effects.
+These are nominal digital capture intervals. The first-to-last sample span is
+`639/Fs`; `640/Fs` describes the complete acquisition time. Timebase changes
+requested during a capture are queued until that record has been acknowledged,
+so a trace never mixes sample rates. A change applied while waiting for a
+trigger re-arms the FSM and discards the old-cadence ADC pipeline word. These
+are not yet calibrated seconds/div values and do not include analog-front-end
+bandwidth or ADC aperture effects.
 
 ## Clock-domain crossing and frame coherence
 
 There are three crossings:
 
 1. Sample data passes through a true dual-clock RAM.
-2. `published_bank` is a stable single-bit level synchronized into the pixel
-   domain through two registers.
-3. When a newly published bank is adopted at `frame_start`, that adoption event
-   is converted to a toggle, synchronized into the acquisition domain, and
-   reconstructed as `frame_ack`.
+2. `frame_ready_toggle` is synchronized as the publication event;
+   `published_bank` is its stable, bundled one-bit payload.
+3. When the bank is adopted at `frame_end`, the final blank pixel before a new
+   frame, that adoption event is converted to a toggle, synchronized into the
+   acquisition domain, and reconstructed as `frame_ack`.
 
-The renderer only adopts a synchronized bank at the start of a display frame.
+The renderer only adopts a synchronized bank at the end of a display frame.
+That makes the new bank active before the address-zero request for the next
+visible frame. `display_valid` suppresses unknown startup trace data until the
+first complete capture is adopted.
 Only that adoption releases the capture controller from `Hold`; acquisition
 then writes the other bank. This avoids changing a trace midway through a
 frame, including the corner case where capture completes just before the frame
 boundary, and prevents read/write collisions between the two domains.
 
-This structure still requires static timing constraints and post-synthesis
-inspection. An inferred memory is only safe if Gowin reports the intended
-dual-port BSRAM implementation.
+The external reset button and PLL loss share one asynchronous reset assertion,
+then each domain releases through its own synchronizer. This keeps ownership
+and toggle state in the same reset epoch. RTL tests verify protocol behavior,
+but do not model metastability. The design still requires CDC/static timing
+constraints and post-synthesis inspection. The memory is only confirmed as
+BSRAM if Gowin reports the intended dual-port implementation.
 
 ## Video timing
 
@@ -108,19 +129,20 @@ The VGA controller uses:
 | Back porch | 48 | 33 |
 | Total | 800 | 525 |
 
-Both sync pulses are active-low. With a 25.2 MHz pixel clock, the frame rate is
-60.0 Hz (`25.2 MHz / 800 / 525`).
+Both sync pulses are active-low. With a nominal 25.2 MHz pixel clock, the frame
+rate is exactly 60.000 Hz (`25.2 MHz / 800 / 525`).
 
-The synchronous RAM read adds one cycle of latency. `waveform_renderer` delays
-the pixel coordinates and display-enable signal to match that latency. Each
-8-bit sample is mapped to a Y coordinate approximately from 432 (code 0) to 50
-(code 255). Adjacent columns are joined with a vertical segment.
+The synchronous RAM read plus registered RGB output produces two cycles of
+latency relative to the raw raster. `waveform_renderer` pipelines coordinates
+and display enable; `vga_sync_pipeline` delays both sync signals by exactly the
+same two clocks. Each 8-bit sample is mapped to a Y coordinate approximately
+from 432 (code 0) to 50 (code 255). Adjacent columns are joined with a vertical
+segment.
 
 ## Known design work
 
 - Verify ADC clock-to-output timing and add input-delay constraints.
 - Confirm that Gowin infers the desired two-port BSRAM.
-- Add a top-level simulation model for the generated PLL.
 - Add trigger hysteresis and pre-trigger samples.
-- Delay or register sync signals if future renderer stages add more latency.
+- Recalculate the fixed sync delay if future renderer stages change latency.
 - Measure resource use and close timing in the actual Gowin project.

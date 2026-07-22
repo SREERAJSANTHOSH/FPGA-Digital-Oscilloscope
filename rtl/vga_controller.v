@@ -1,8 +1,7 @@
 `default_nettype none
 
-// 640 x 480 timing using the conventional 25.175 MHz modeline. A 25.2 MHz
-// pixel clock produces approximately 59.94 Hz and is accepted by most VGA
-// displays.
+// 640 x 480 timing using conventional 800 x 525 totals. A 25.2 MHz pixel
+// clock produces a nominal 60.000 Hz frame rate.
 module vga_controller (
     input  wire       pixel_clk,
     input  wire       reset,
@@ -11,7 +10,8 @@ module vga_controller (
     output wire       display_enable,
     output wire [9:0] pixel_x,
     output wire [9:0] pixel_y,
-    output wire       frame_start
+    output wire       frame_start,
+    output wire       frame_end
 );
     localparam integer H_VISIBLE = 640;
     localparam integer H_FRONT   = 16;
@@ -53,6 +53,8 @@ module vga_controller (
     assign pixel_y = vertical_count;
     assign frame_start = (horizontal_count == 10'd0) &&
                          (vertical_count == 10'd0);
+    assign frame_end = (horizontal_count == H_TOTAL - 1) &&
+                       (vertical_count == V_TOTAL - 1);
 
 endmodule
 
