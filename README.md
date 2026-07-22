@@ -68,6 +68,8 @@ the full timing and buffering design.
 
 ```text
 .
+├── FPGA_Digital_Oscilloscope_Implementation_Guide.md
+│                         Base implementation and hardware bring-up guide
 ├── ADVANCED_UPGRADE.md  Phased two-channel/FFT/UART/UI upgrade guide
 ├── rtl/                 Synthesizable Verilog modules
 ├── sim/                 Icarus Verilog testbenches
@@ -136,6 +138,14 @@ The complete sequence is in [Build and flash](docs/build-and-flash.md).
 
 See the [roadmap](docs/roadmap.md) and [verification plan](docs/verification.md)
 for measurable completion criteria.
+
+## Implementation guide
+
+Follow the
+[FPGA Digital Oscilloscope Implementation Guide](FPGA_Digital_Oscilloscope_Implementation_Guide.md)
+for the Tang Nano 9K-specific architecture, analog and electrical design
+boundaries, RTL module map, constraints process, simulation workflow,
+step-by-step hardware bring-up, calibration, and troubleshooting.
 
 ## Advanced upgrade roadmap
 
