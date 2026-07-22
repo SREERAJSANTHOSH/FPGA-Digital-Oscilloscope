@@ -1,0 +1,158 @@
+# FPGA Digital Oscilloscope
+
+A design-stage, single-channel digital oscilloscope for the Sipeed Tang Nano
+9K. The FPGA continuously clocks an 8-bit AD9280-class ADC, performs
+rising-edge-triggered acquisition, stores complete traces in ping-pong block
+RAM, and renders them as a 640 x 480 VGA display.
+
+> [!WARNING]
+> This repository is a hardware-development starter package, not a finished or
+> calibrated instrument. The RTL has not yet been tested on physical hardware.
+> External GPIO assignments are deliberately left unfilled; verify the exact
+> Tang Nano 9K and ADC-module schematics before applying power.
+
+## Project status
+
+| Area | Status |
+| --- | --- |
+| Architecture and module interfaces | Drafted |
+| Core acquisition/display RTL | Starter implementation included |
+| Trigger simulation | Testbench included; local simulator not yet run |
+| Tang Nano pin assignments | Must be completed from the board schematic |
+| PLL IP | Must be generated in Gowin EDA |
+| Hardware bring-up | Not started |
+| Calibration and bandwidth characterization | Not started |
+
+## Intended features
+
+- 8-bit, single-channel acquisition with a continuously clocked ADC
+- Rising-edge trigger with a fixed mid-scale default
+- Five capture decimation settings: 1, 4, 16, 64, and 256
+- 640 samples per trace
+- Ping-pong dual-clock BRAM so capture and display use separate banks
+- 640 x 480 at approximately 60 Hz VGA output
+- Green trace, blue grid, and yellow center reference
+- Reset, timebase button, trigger status, and timebase LEDs
+- Icarus Verilog testbench and GitHub Actions simulation job
+
+At a 27 MHz acquisition clock, the selectable stored-sample rates are
+27 MHz, 6.75 MHz, 1.6875 MHz, 421.875 kHz, and 105.469 kHz. These are
+decimated capture rates; the ADC itself remains continuously clocked.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    IN["Analog input"] --> AFE["Input conditioning\n(module-specific bias and protection)"]
+    AFE --> ADC["8-bit ADC\nAD9280-class module"]
+
+    subgraph FPGA["Tang Nano 9K FPGA"]
+        IF["ADC interface"] --> TRIG["Trigger and capture FSM"]
+        TRIG --> BUF["Ping-pong dual-clock BRAM\n2 x 640 x 8"]
+        BUF --> REN["Waveform renderer"]
+        REN --> VGA["VGA timing\n640 x 480"]
+    end
+
+    ADC --> IF
+    VGA --> DAC["RGB series resistors"]
+    DAC --> MON["VGA monitor"]
+```
+
+The acquisition side runs from the board's 27 MHz clock. A Gowin rPLL
+generates a 25.2 MHz pixel clock. Sample data crosses domains through the
+dual-clock RAM; bank publication and display-bank adoption use explicit
+single-bit CDC logic. See [the architecture notes](docs/architecture.md) for
+the full timing and buffering design.
+
+## Repository layout
+
+```text
+.
+├── rtl/                 Synthesizable Verilog modules
+├── sim/                 Icarus Verilog testbenches
+├── constraints/         Safe-to-edit Tang Nano constraint template
+├── scripts/             Sine-ROM generator for display bring-up
+├── hardware/            Bill of materials
+├── docs/                Architecture, wiring, build, and verification guides
+└── .github/workflows/   Automated simulation
+```
+
+## Hardware
+
+- Sipeed Tang Nano 9K (`GW1NR-LV9QN88PC6/I5`)
+- An 8-bit parallel ADC module, initially planned around the AD9280
+- VGA connector and three RGB series resistors
+- A module-appropriate analog input network with protection
+- Breadboard/prototype PCB, short jumpers, decoupling, and a common ground
+- A current-limited test source or audio tone source
+
+Read the [bill of materials](hardware/BOM.md) and [wiring guide](docs/wiring.md)
+before buying or connecting parts. Do not assume that every board sold as an
+"AD9280 module" has the same supply, reference, input range, or pinout.
+
+## Quick start
+
+### 1. Simulate the capture logic
+
+Install Icarus Verilog, then run:
+
+```sh
+make test
+```
+
+The test writes `build/sim/trigger_capture.vcd` for optional inspection in
+GTKWave. The checked-in CI workflow runs the same command on every push.
+
+### 2. Generate the display-test ROM
+
+```sh
+python3 scripts/gen_sine_rom.py
+```
+
+This creates `rtl/sine_rom.v`, which can temporarily replace the live sample
+buffer while bringing up VGA.
+
+### 3. Prepare the FPGA project
+
+1. Create a Gowin EDA project for `GW1NR-LV9QN88PC6/I5`.
+2. Add the files in `rtl/`.
+3. Generate an rPLL named `Gowin_rPLL`: 27 MHz input, 25.2 MHz output.
+4. Copy `constraints/tangnano9k.cst.example` to a working `.cst` file.
+5. Resolve every `TODO` GPIO from the official schematic and your wiring.
+6. Synthesize, place-and-route, review timing and pin reports, then program.
+
+The complete sequence is in [Build and flash](docs/build-and-flash.md).
+
+## Bring-up order
+
+1. Flash an LED blink design and confirm the toolchain.
+2. Generate the PLL and display a stable VGA test pattern.
+3. Render the generated sine ROM.
+4. Validate ADC power, reference, input bias, and logic levels on the bench.
+5. Connect the ADC bus and inspect raw samples.
+6. Enable trigger/capture and verify a stable trace.
+7. Record screenshots, characterize the input range, and update the status.
+
+See the [roadmap](docs/roadmap.md) and [verification plan](docs/verification.md)
+for measurable completion criteria.
+
+## Important limitations
+
+- This is not an isolated input and must not be connected to mains-referenced
+  or otherwise hazardous circuits.
+- There is no calibrated volts/div or seconds/div scale yet.
+- A breadboard is unsuitable for validating the ADC's full rated bandwidth.
+- The supplied RTL targets learning and bring-up, not a certified instrument.
+- The generated PLL source and final external pin constraints are board/project
+  artifacts and are not included.
+
+## References
+
+- [Sipeed Tang Nano 9K documentation](https://wiki.sipeed.com/hardware/en/tang/Tang-Nano-9K/Nano-9K.html)
+- [Sipeed Tang Nano 9K examples](https://github.com/sipeed/TangNano-9K-example)
+- [Analog Devices AD9280 product page](https://www.analog.com/en/products/ad9280.html)
+- [AD9280 Rev. E data sheet](https://www.analog.com/media/en/technical-documentation/data-sheets/AD9280.pdf)
+
+## License
+
+Copyright (c) 2026 SREERAJ S. Released under the [MIT License](LICENSE).

@@ -1,0 +1,27 @@
+# Gowin build products
+impl/
+*.fs
+*.bin
+*.bit
+*.rpt
+*.log
+*.tmp
+
+# Simulation
+build/
+*.vcd
+*.fst
+*.lxt
+sim.out
+
+# Generated bring-up source
+rtl/sine_rom.v
+
+# Local/editor files
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+*.swp
+*~
