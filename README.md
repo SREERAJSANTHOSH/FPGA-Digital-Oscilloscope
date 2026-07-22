@@ -68,6 +68,7 @@ the full timing and buffering design.
 
 ```text
 .
+├── ADVANCED_UPGRADE.md  Phased two-channel/FFT/UART/UI upgrade guide
 ├── rtl/                 Synthesizable Verilog modules
 ├── sim/                 Icarus Verilog testbenches
 ├── constraints/         Safe-to-edit Tang Nano constraint template
@@ -135,6 +136,15 @@ The complete sequence is in [Build and flash](docs/build-and-flash.md).
 
 See the [roadmap](docs/roadmap.md) and [verification plan](docs/verification.md)
 for measurable completion criteria.
+
+## Advanced upgrade roadmap
+
+After completing and documenting the basic hardware bring-up, follow
+[ADVANCED_UPGRADE.md](ADVANCED_UPGRADE.md) for the phased path to deep
+pre-trigger memory, measurements and cursors, a fixed-point FFT, UART export,
+two-channel/XY operation, a rotary-encoder UI, and optional DVI-compatible
+video. Each phase includes module contracts, AI prompts, verification gates,
+resource estimates, and hardware-safety limits.
 
 ## Important limitations
 
