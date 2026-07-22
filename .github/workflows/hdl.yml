@@ -17,3 +17,25 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y iverilog
       - name: Run self-checking simulations
         run: make -k test
+      - name: Generate simulation evidence
+        run: make simulation-artifacts
+      - name: Record simulator and artifact checksums
+        run: |
+          iverilog -V > build/sim/iverilog-version.txt 2>&1
+          sha256sum \
+            build/sim/trigger_capture.vcd \
+            docs/images/trigger-capture-simulation.svg \
+            docs/images/vga-test-patterns.png \
+            > build/sim/SHA256SUMS
+      - name: Upload simulation evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulation-evidence
+          path: |
+            build/sim/trigger_capture.vcd
+            build/sim/iverilog-version.txt
+            build/sim/SHA256SUMS
+            docs/images/trigger-capture-simulation.svg
+            docs/images/vga-test-patterns.png
+          if-no-files-found: error
+          retention-days: 30

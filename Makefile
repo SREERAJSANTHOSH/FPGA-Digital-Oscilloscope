@@ -1,5 +1,6 @@
 IVERILOG ?= iverilog
 VVP ?= vvp
+PYTHON ?= python3
 
 SIM_BUILD := build/sim
 TRIGGER_SIM := $(SIM_BUILD)/tb_trigger_capture
@@ -17,10 +18,13 @@ ADC_SIM := $(SIM_BUILD)/tb_adc_interface
 SYNC_PIPE_SIM := $(SIM_BUILD)/tb_vga_sync_pipeline
 VGA_BRINGUP_SIM := $(SIM_BUILD)/tb_vga_bringup_top
 TOP_SIM := $(SIM_BUILD)/tb_top
+VISUAL_CAPTURE_SIM := $(SIM_BUILD)/tb_vga_visual_capture
+DOC_IMAGE_DIR := docs/images
 
 .PHONY: all test test-trigger test-trigger-bounds test-timebase test-vga test-buffer test-cdc \
 	test-renderer test-display-bank test-pattern test-reset test-debounce test-adc \
-	test-sync-pipeline test-vga-bringup test-top clean sine-rom
+	test-sync-pipeline test-vga-bringup test-top test-visual-capture \
+	simulation-artifacts docs-images clean sine-rom
 
 all: test
 
@@ -128,8 +132,27 @@ test-top: | $(SIM_BUILD)
 		rtl/sample_buffer.v rtl/waveform_renderer.v rtl/vga_sync_pipeline.v
 	cd $(SIM_BUILD) && $(VVP) ./tb_top
 
+test-visual-capture: | $(SIM_BUILD)
+	$(IVERILOG) -g2012 -Wall -s tb_vga_visual_capture \
+		-o $(VISUAL_CAPTURE_SIM) \
+		sim/tb_vga_visual_capture.v rtl/vga_test_pattern.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_vga_visual_capture
+
+simulation-artifacts: test-trigger test-visual-capture
+	mkdir -p $(DOC_IMAGE_DIR)
+	$(PYTHON) scripts/render_vcd_svg.py \
+		$(SIM_BUILD)/trigger_capture.vcd \
+		$(DOC_IMAGE_DIR)/trigger-capture-simulation.svg
+	$(PYTHON) scripts/ppm_to_png.py \
+		$(SIM_BUILD)/vga_test_patterns.ppm \
+		$(DOC_IMAGE_DIR)/vga-test-patterns.png
+
+docs-images:
+	mkdir -p $(DOC_IMAGE_DIR)
+	$(PYTHON) scripts/generate_visual_docs.py $(DOC_IMAGE_DIR)
+
 sine-rom:
-	python3 scripts/gen_sine_rom.py
+	$(PYTHON) scripts/gen_sine_rom.py
 
 clean:
 	rm -rf build
