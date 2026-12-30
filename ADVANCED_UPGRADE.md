@@ -12,15 +12,14 @@ front-panel UI.
 > This is a development roadmap, not a validated schematic or finished
 > instrument. Hardware values, ADC configuration, FPGA pins, I/O-bank voltages,
 > timing, resource estimates, and safe input limits must be verified against the
-> exact board and module revisions before construction. Do not treat AI output
-> or this guide as electrical certification.
+> exact board and module revisions before construction. Do not treat this
+> guide as electrical certification.
 
 Every phase contains four things:
 
 1. What to build
 2. A stable module contract
-3. A prompt that can be given to an AI coding assistant
-4. Acceptance criteria that require simulation or measured hardware evidence
+3. Acceptance criteria that require simulation or measured hardware evidence
 
 ## Contents
 
@@ -40,9 +39,8 @@ Every phase contains four things:
 14. [Phase 8 — HDMI](#phase-8--hdmi-output-optional)
 15. [Verification and CI](#verification-and-ci)
 16. [Resource planning](#resource-planning)
-17. [Using AI effectively](#using-ai-effectively)
-18. [Safety](#safety)
-19. [Final definition of done](#final-definition-of-done-v10)
+17. [Safety](#safety)
+18. [Final definition of done](#final-definition-of-done-v10)
 
 ## 1. Target feature set
 
@@ -289,7 +287,7 @@ designs are reviewed.
 
 ## 5. Pin-constraint strategy
 
-Never let an AI invent physical pin numbers. Start from the official Sipeed
+Never guess physical pin numbers. Start from the official Sipeed
 schematic, record both FPGA package pin and header position, then obtain a
 second-person or second-pass review.
 
@@ -333,32 +331,6 @@ implementing advanced features.
 7. Commit `docs/bringup_log.md` with pins, board revisions, reports, photos,
    instruments, and measured voltages.
 
-### AI prompt
-
-```text
-I have a Verilog FPGA oscilloscope for the Tang Nano 9K (GW1NR-9).
-Write a self-checking bring-up module vga_test_pattern.v using pure
-Verilog-2001 and no vendor primitives.
-
-Inputs:
-- clk_pix at 25.2 MHz
-- pixel_x[9:0], pixel_y[9:0], video_active from my VGA timing module
-- mode[1:0]
-
-Outputs:
-- red[1:0], green[1:0], blue[1:0]
-
-Modes:
-0 = eight vertical color bars
-1 = 32-pixel grid
-2 = moving diagonal line so animation proves the pixel clock is live
-3 = all white
-
-Also write an Icarus Verilog testbench that dumps VCD, checks every color-bar
-boundary, checks blanking produces black, and prints ALL TESTS PASSED only when
-all assertions pass. Explain pixel-pipeline latency in comments.
-```
-
 ### Acceptance
 
 - Stable monitor lock and test pattern
@@ -397,32 +369,6 @@ Use saturating arithmetic for `level ± hysteresis` so an 8-bit wrap cannot
 create a false threshold. Specify whether pulse width means high time, low time,
 or a selected polarity. The auto timeout is counted in `sample_valid` events,
 so its wall-clock duration changes with decimation.
-
-### AI prompt
-
-```text
-Write a Verilog-2001 trigger_engine with the exact port list above.
-
-Requirements:
-1. Rising trigger: arm below a saturating (level-hysteresis) threshold and
-   trigger at or above level. Mirror for falling. Either-slope must remember
-   which direction armed first.
-2. Pulse-width mode: measure sample_valid events beyond the chosen threshold;
-   trigger on the closing edge only when pulse_min <= width <= pulse_max.
-3. Auto mode forces a trigger_timeout after 65535 valid samples without a
-   trigger. Normal waits indefinitely. Single fires once and stays disarmed
-   until single_arm.
-4. After any trigger, ignore events for holdoff_samples valid samples.
-5. All pulses are exactly one clk cycle. Reset behavior and priority between
-   single_arm, holdoff, and timeout must be explicit.
-
-Write a self-checking Icarus testbench. Use deterministic noisy periodic data
-and assert one trigger per period with hysteresis, correct rise/fall/either
-behavior, pulse-window boundaries, auto timeout, holdoff, and single-shot
-re-arm. Do not require false triggers when hysteresis is zero because a
-particular noise sequence may not produce them. Print ALL TESTS PASSED only
-after all checks.
-```
 
 ### Acceptance
 
@@ -463,33 +409,6 @@ Define record ordering mathematically before coding. If the oldest displayed
 sample is logical index zero, the trigger sample must appear at
 `pretrigger_count` unless the chosen convention intentionally differs by one.
 
-### AI prompt
-
-```text
-Write Verilog-2001 for capture_engine using the exact interface above.
-
-Behavior:
-- Continuously write sample_valid data into a circular, registered-read,
-  simple-dual-port RAM suitable for Gowin BSRAM inference.
-- Do not accept a trigger until enough pre-trigger history exists.
-- After a trigger, store exactly DEPTH-pretrigger_count-1 additional samples
-  when the trigger sample itself occupies the trigger slot. Document and test
-  this convention.
-- Freeze without corrupting the record, latch trigger_address, and toggle
-  capture_done_toggle once.
-- Re-arm only when run permits and the consumer has acknowledged ownership;
-  wait for capture_ack_toggle from the record manager before reusing the bank.
-  The manager may toggle it only after all enabled record consumers release the
-  published sequence number.
-- Clamp or reject pretrigger_count values outside the valid range.
-
-Also write sync_toggle and a self-checking testbench. Feed a ramp, trigger at a
-known value, read the complete logical record through the one-cycle-latency
-port, and verify ordering for pretrigger counts 0, 1024, 2048, and 4095.
-Check no write occurs while the frozen record belongs to the display domain.
-Print ALL TESTS PASSED only after all cases.
-```
-
 ### Renderer upgrade
 
 Display 640 samples selected from the 4096-sample logical record. Implement
@@ -521,36 +440,6 @@ measured midpoint for crossings and duty. Calculate:
 samples. Parameterized designs must divide by `DEPTH`, or restrict `DEPTH` to a
 power of two and derive the shift. Use wider accumulators and define rounding.
 
-### AI prompt: measurement engine
-
-```text
-Write a synthesizable Verilog-2001 measure_engine for a frozen 4096x8 capture.
-
-Inputs:
-- clk, reset, start
-- rd_data[7:0] from a synchronous RAM with one-cycle read latency
-
-Outputs:
-- rd_address[11:0]
-- vmin[7:0], vmax[7:0], vpp[7:0], vavg[7:0]
-- period_samples[15:0], duty_permille[9:0]
-- period_valid, duty_valid, busy, done
-
-On start, issue and retire exactly 4096 reads while accounting for the RAM
-latency. Compute min, max, a 20-bit sum, and the midpoint
-(vmin+vmax+1)/2. Because the midpoint is known only after the extrema scan,
-use a documented second scan for crossings, or store enough state to prove a
-correct alternative. Detect rising crossings with a saturating +/-4 LSB
-hysteresis band. Compute period from first/last crossing and crossing count;
-never divide by zero. Define whether duty uses the entire record or complete
-cycles only and expose a valid flag.
-
-Include a self-checking Icarus testbench for constant, ramp, and eight-cycle
-square-wave records. Check first/last addresses, extrema, average, period,
-duty, valid flags, start-while-busy behavior, and the final RAM response.
-Print ALL TESTS PASSED only after every case succeeds.
-```
-
 ### Text overlay
 
 Use an 8 x 16 font ROM and a 40 x 4 character buffer for screen rows 416–479.
@@ -558,28 +447,6 @@ Generate the font data with `scripts/font_gen.py`; record the font's license
 and source beside the generated file. A formatter may use double-dabble
 binary-to-BCD conversion, but it should prepare text between frames rather
 than stall the pixel pipeline.
-
-### AI prompt: font and statistics overlay
-
-```text
-Create three compatible components:
-
-1. scripts/font_gen.py emits font8x16.hex for printable ASCII 32..126, 16
-   bytes per glyph. Use only an embedded public-domain or permissively licensed
-   font and emit its attribution/license in the generated-file header or a
-   neighboring NOTICE file.
-2. text_overlay.v renders a 40x4 character RAM at y=416..479. It accepts a
-   write port (we, waddr[7:0], wdata[7:0]), uses registered character/font ROM
-   reads, compensates pixel coordinates for the declared pipeline latency, and
-   outputs text_pixel plus text_active.
-3. stats_formatter.v converts vpp, vavg, and freq_hz[19:0] into fixed-width
-   ASCII fields such as `VPP=123 LSB F=10.0 kHz`. Do not label ADC codes as
-   volts until calibration constants are supplied.
-
-Write self-checking testbenches for address boundaries, blanking, first/last
-glyphs, pipeline alignment, decimal conversion, overflow markers, and stable
-character-buffer updates.
-```
 
 ### Cursor overlay
 
@@ -622,49 +489,6 @@ scheme replaces it. Approximate magnitude as
 `max(abs(re),abs(im)) + min(abs(re),abs(im))/2`, then compute a monotonic log2
 code using a leading-one detector and normalized fractional bits. Saturate
 absolute value for the most-negative two's-complement input.
-
-### AI prompt
-
-```text
-Write a synthesizable Verilog-2001 512-point radix-2 decimation-in-time FFT
-for a 27 MHz GW1NR-9 target.
-
-- Use one registered butterfly and an in-place 512x32 synchronous RAM.
-- Load every eighth byte from a one-cycle-latency 4096x8 capture interface,
-  convert `(signed(sample)-128) << 8` to Q1.15, multiply by a 512x16 Q1.15
-  Hann coefficient, round and saturate back to Q1.15, and store in bit-reversed
-  order.
-- Generate Hann and 256 Q1.15 complex twiddle ROM files with deterministic
-  Python scripts. State coefficient rounding and endpoint conventions.
-- Sequence all nine stages with explicit read, multiply, write-back latency.
-- Use a legal true-dual-port RAM schedule, or a documented multi-cycle schedule
-  that fetches both operands and writes both results without assuming four
-  operations on a single-port RAM in one cycle.
-- Arithmetic-shift each butterfly output by one per stage and define every
-  intermediate width, rounding rule, and saturation/wrap policy.
-- For bins 0..255, calculate alpha-max-plus-beta-min magnitude and an 8-bit
-  monotonic log2 code. Write a 256x8 result RAM and pulse done once.
-- Infer DSPs with registered `a * b` expressions; isolate any vendor-specific
-  RAM or multiplier wrapper behind a clearly named module.
-
-Include a cycle-accurate testbench and scripts/golden_fft.py. Test DC, impulse,
-bin-centered sines at bins 1, 10, and 127, two tones, maximum negative input,
-and back-to-back start attempts. Compare selected complex outputs and all
-result bins with a fixed-point golden model using explicit tolerances. Assert
-that bin 10 is the maximum for its test tone and distant bins meet a justified
-relative-level threshold. Print ALL TESTS PASSED only after every comparison.
-```
-
-### Spectrum renderer prompt
-
-```text
-Write spectrum_renderer.v in the pixel domain. Read a synchronous 256x8
-log-magnitude RAM, draw each bin as a two-pixel-wide cyan bar in y=16..400,
-and add horizontal grid lines every 32 codes. Support scope, spectrum, and
-split-screen modes without changing VGA timing. Account for RAM latency,
-clip every coordinate, and test the first/last bins, zero/full-scale bars,
-blanking, split-screen clipping, and pipeline alignment.
-```
 
 ### Acceptance
 
@@ -730,59 +554,6 @@ alone occupies about 44.4 ms of 921600-baud 8N1 line time; two channels occupy
 about 88.9 ms before headers. The UI must not imply a faster export refresh
 rate, and the UART must own and release the exact capture sequence it streams.
 
-### AI prompt: RTL
-
-```text
-Write Verilog-2001 uart_tx.v, uart_rx.v, and proto_engine.v for a 27 MHz clock.
-
-UART requirements:
-- Parameterized baud; default 921600, 8N1.
-- Fractional phase accumulator rather than a rounded integer divisor.
-- RX synchronizer, center sampling, framing-error output, and clean ready/valid
-  handshakes. State the accumulator formula and measured simulation error.
-
-Protocol requirements:
-- Parse A5 5A | CMD | LEN_L LEN_H | payload | CRC-8/0x07 using the exact CRC
-  parameters in this document.
-- Reject lengths above a parameterized maximum before writing payload memory.
-- Reset parsing after a 10 ms inter-byte timeout, bad CRC, unknown command, or
-  framing error, and resynchronize without requiring FPGA reset.
-- Command 01 streams a frozen 4096-byte capture through a synchronous RAM read
-  port; command 02 streams 256 FFT bytes; 03 returns a versioned settings
-  structure; 10 and 11 update shadow registers and publish one settings toggle.
-- Implement every Version 1 request/reply payload, ACK/NACK code, channel-mask
-  bit, metadata field, and little-endian encoding exactly as documented above.
-- Acquire the record manager's scan port before exporting and acknowledge the
-  capture sequence only after its final CRC byte has been accepted by UART TX.
-- Do not let UART overwrite an in-flight acquisition-domain configuration.
-
-Write self-checking tests with clock/baud mismatch at the documented tolerance,
-all byte values, loopback, one-cycle RAM latency, maximum lengths, truncated
-frames, overlength, bad CRC, timeout, invalid stop bit, unknown commands, and a
-bad frame followed by a good frame. Compare the entire capture reply and CRC.
-Print ALL TESTS PASSED only after every case.
-```
-
-### AI prompt: PC application
-
-```text
-Write scripts/scope_client.py using pyserial, numpy, and matplotlib. Implement
-the exact framed protocol and CRC parameters from this guide, with robust sync
-search, bounded lengths, timeouts, retries, and clear diagnostics.
-
-Features:
-- Live capture plot with sample/time axes and optional calibrated volts from
-  --adc-full-scale, --offset, and --gain; default to ADC codes if absent.
-- A numpy FFT subplot used to cross-check the FPGA result.
-- --single, --save FILE.csv, --port, --baud, and --samplerate options.
-- A trigger-setting command matching the versioned CMD 10 payload.
-- --fake mode that needs no serial device and deterministic unit tests for CRC,
-  frame parsing across arbitrary chunks, corruption recovery, and CSV output.
-
-Do not update matplotlib widgets from a serial-reader thread; pass complete
-records through a queue or use a single event loop.
-```
-
 ### Acceptance
 
 - FPGA capture bytes and saved CSV bytes match exactly
@@ -812,33 +583,6 @@ operations. Therefore, do not promise a complete clear-and-plot pass in one
 blanking interval. Use two banks and a multi-frame build scheduler, or use a
 decay representation whose update bandwidth is proven.
 
-### AI prompt
-
-```text
-Write Verilog-2001 xy_renderer.v for two frozen 4096x8 capture RAMs and a
-640x480 pixel stream.
-
-- Use two 256x256x1 frame-buffer banks. The active bank is read-only to the
-  pixel domain; the inactive bank is cleared and then populated from all 4096
-  synchronized sample pairs.
-- Acquire the display-side capture read ports through the shared arbiter; do
-  not collide with waveform reads or mix channel sequence numbers.
-- Treat capture reads and frame-buffer reads/writes as synchronous and declare
-  every latency.
-- Let the builder run during available clocks across as many video frames as
-  required. Never swap until clearing and plotting are both complete, and swap
-  only at a frame boundary through a safe ownership handshake.
-- Map (ch1, ch2) to (ch1, 255-ch2), then display the completed bank inside the
-  256x256 window x=192..447, y=112..367.
-- Define what happens when a new capture arrives while a bank is being built;
-  do not silently mix records.
-
-Provide a self-checking testbench for bank ownership, full clearing, first and
-last addresses, swap timing, capture replacement policy, and sine/cosine input.
-Dump the completed occupancy bank as a portable PGM image and assert expected
-cardinal points before printing ALL TESTS PASSED.
-```
-
 ### Acceptance
 
 - Both traces refer to the same capture and remain aligned while panning
@@ -866,36 +610,6 @@ rule. Use one UI step per mechanical detent. Encode pre-trigger choices as
 `0, 1024, 2048, 3072, 4095` samples, displayed as `0%, 25%, 50%, 75%, ~100%`;
 4095 is the largest legal trigger index in a 4096-sample record.
 
-### AI prompt
-
-```text
-Write synthesizable Verilog-2001 modules debounce.v, encoder_decode.v, and
-ui_controller.v.
-
-- Synchronize every asynchronous control before debouncing.
-- debounce accepts a parameterized number of consecutive stable cycles.
-- encoder_decode uses the legal Gray-code transition table, accumulates four
-  valid quarter-steps into one x1-per-detent step_up/step_down event, and
-  reports illegal transitions without inventing movement.
-- ui_controller stores timebase[2:0], trigger_level[7:0],
-  trigger_slope[1:0], trigger_mode[1:0], pretrigger selection,
-  zoom[1:0], view_offset[11:0], ch2_enable, display_mode[1:0], run, and
-  selected_field[3:0]. Clamp or wrap each field according to a table in
-  comments.
-- Accept an external settings write port from UART. UART writes win if local
-  and external changes occur together. Publish only complete settings through
-  a request/acknowledge snapshot handshake; never synchronize the bus bitwise.
-- Preserve settings across display-mode changes; reset to documented defaults.
-- Add menu_formatter.v that writes fixed-width labels and selected-field
-  attributes into the text overlay. Its attribute RAM must make the selected
-  field visibly distinct without rewriting live character cells mid-frame.
-
-Write tests for clockwise/counterclockwise detents, bounce bursts, illegal and
-reversed transitions, held buttons, simultaneous local/UART writes, every
-field boundary, selection wrap, reset defaults, and snapshot stability while
-the request is in flight. Print ALL TESTS PASSED only after all cases.
-```
-
 ### Acceptance
 
 - Every setting is controllable from the panel and visibly highlighted
@@ -915,38 +629,13 @@ double-data-rate output is one possible implementation, but the exact PLL,
 clock-divider, serializer, differential-buffer primitives, reset sequence,
 and placement constraints must follow the installed Gowin toolchain's user
 guides and the official Tang Nano 9K schematic/example for the exact revision.
-Do not ask an AI to invent connector pins or primitive ports.
+Do not guess connector pins or primitive ports.
 
 An FPGA LVDS output buffer can produce a signal that a particular monitor
 accepts without meeting the TMDS electrical specification. Before describing
 the output as compliant, verify I/O-bank voltage, output swing, common-mode
 behavior, termination, differential pin capability, and the board's coupling
 network. Otherwise call it experimental DVI-compatible monitor output.
-
-### AI prompt
-
-```text
-Create two separately reviewable parts for DVI-compatible output.
-
-1. tmds_encoder.v: a vendor-independent Verilog-2001 TMDS data-island-free
-   video encoder. Implement transition minimization, running disparity, and
-   the four blanking control tokens from the DVI specification. Reset disparity
-   during control periods as required. Provide a reference-model testbench that
-   compares every symbol for exhaustive input bytes under multiple disparity
-   histories, checks all control tokens, and bounds running disparity over
-   long deterministic random streams.
-2. tangnano9k_dvi_wrapper.v: a clearly marked vendor-specific integration
-   shell with ports for three 10-bit TMDS symbols, pixel clock, reset, and four
-   differential lanes. Leave primitive instances as version-checked TODOs
-   unless their names, parameters, and ports are copied from the installed
-   Gowin primitive documentation or an official matching Sipeed example.
-
-Document the required pixel/serializer clock relationship and CDC boundary.
-Do not provide guessed physical pins. Verify PLL lock/reset sequencing,
-generated-clock constraints, lane order, and serializer bit order. Include
-simulation of symbol ordering and a hardware bring-up pattern before connecting
-the live renderer.
-```
 
 ### Acceptance
 
@@ -1029,26 +718,6 @@ bits and legal port modes; arbitration requirements can increase it. If the
 build is short on BSRAM, reduce or remove the XY redraw
 buffers first, consider 128 x 128 XY storage, or reduce the FFT length. Do not
 trade away capture correctness or CDC safety merely to meet an estimate.
-
-## Using AI effectively
-
-1. Work on one module and its testbench at a time. Paste the exact interface
-   from this guide.
-2. State the target, language, clocks, reset polarity, RAM latency, arithmetic
-   widths, and vendor-primitive policy in every prompt.
-3. Run the tests yourself. Give the assistant exact compiler output and a
-   small relevant waveform description when asking for a correction.
-4. Require explanations for CDC ownership, arithmetic overflow, and every
-   off-by-one convention.
-5. During integration, review widths, signedness, clock domains, reset release,
-   RAM latency, and configuration-update atomicity explicitly.
-6. Never accept invented FPGA pins, analog limits, primitive ports, or
-   electrical component values. Verify them from the exact primary documents
-   and bench measurements.
-7. Keep `docs/decisions.md` with the chosen option, alternatives, evidence, and
-   reason for every material architectural decision.
-8. Use one phase per branch or pull request, keep CI green, and tag only
-   hardware-verified milestones such as `v0.1-bringup` and `v1.0`.
 
 ## Safety
 

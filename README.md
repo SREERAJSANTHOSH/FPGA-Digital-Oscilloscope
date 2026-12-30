@@ -189,7 +189,7 @@ After completing and documenting the basic hardware bring-up, follow
 [ADVANCED_UPGRADE.md](ADVANCED_UPGRADE.md) for the phased path to deep
 pre-trigger memory, measurements and cursors, a fixed-point FFT, UART export,
 two-channel/XY operation, a rotary-encoder UI, and optional DVI-compatible
-video. Each phase includes module contracts, AI prompts, verification gates,
+video. Each phase includes module contracts, verification gates,
 resource estimates, and hardware-safety limits.
 
 ## Important limitations

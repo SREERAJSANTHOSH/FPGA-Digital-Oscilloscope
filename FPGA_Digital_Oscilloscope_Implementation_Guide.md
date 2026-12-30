@@ -478,8 +478,7 @@ from the exact Tang Nano PCB revision and a written wiring worksheet.
    clock warnings.
 7. Compare the final pin report with the worksheet before applying power.
 
-Never use placeholder pin tokens in an active Gowin project, and never let an
-AI assistant invent physical pin assignments.
+Never use placeholder pin tokens in an active Gowin project, and never guess physical pin assignments.
 
 ## 7. Simulation workflow
 
