@@ -26,7 +26,7 @@ wiring are selected and verified.
 | --- | --- |
 | Architecture and module interfaces | Corrected baseline documented |
 | Core acquisition/display RTL | Hardened design-stage implementation included |
-| Functional RTL simulation | 16/16 self-checking benches pass in GitHub Actions; VCD, SVG, PNG, tool version, and checksums are generated on every successful run |
+| Functional RTL simulation | 18/18 self-checking benches pass in GitHub Actions; VCD, SVG, PNG, tool version, and checksums are generated on every successful run |
 | Gowin synthesis, BSRAM inference, and timing | Not yet run |
 | Tang Nano pin assignments | Must be completed from the board schematic |
 | PLL IP | Must be generated in Gowin EDA |
@@ -36,8 +36,8 @@ wiring are selected and verified.
 ## Intended features
 
 - 8-bit, single-channel acquisition with a continuously clocked ADC
-- Rising-edge trigger with a fixed mid-scale default, and auto trigger after
-  0.1 s without a rising edge
+- Rising-edge trigger (level set at build time, default mid-scale) with
+  hysteresis, and auto trigger after 0.1 s without a rising edge
 - Five capture decimation settings: 1, 4, 16, 64, and 256
 - 640 samples per trace
 - Explicit ready/acknowledge handshake and 2 x 1024 x 8 ping-pong memory;
@@ -45,7 +45,7 @@ wiring are selected and verified.
 - 640 x 480 at nominally exact 60.000 Hz VGA output
 - Green trace, blue grid, and yellow center reference
 - Reset, timebase button, trigger status, and timebase LEDs
-- 16 Icarus Verilog testbenches, simulator-derived documentation images, and a GitHub Actions evidence artifact
+- 18 Icarus Verilog testbenches, simulator-derived documentation images, and a GitHub Actions evidence artifact
 
 At a 27 MHz acquisition clock, the selectable stored-sample rates are
 27 MHz, 6.75 MHz, 1.6875 MHz, 421.875 kHz, and 105.469 kHz. These are
@@ -118,7 +118,7 @@ Install Icarus Verilog, then run:
 make test
 ```
 
-The aggregate runs 16 self-checking benches for reset, debounce, ADC sampling,
+The aggregate runs 18 self-checking benches for reset, debounce, ADC sampling,
 timebase, trigger boundaries, dual-clock memory, CDC, bank ownership, VGA,
 renderer/sync alignment, test patterns/bring-up top, and full top-level
 PLL-loss recovery. The trigger test writes `build/sim/trigger_capture.vcd` for

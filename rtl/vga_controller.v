@@ -13,17 +13,17 @@ module vga_controller (
     output wire       frame_start,
     output wire       frame_end
 );
-    localparam integer H_VISIBLE = 640;
-    localparam integer H_FRONT   = 16;
-    localparam integer H_SYNC    = 96;
-    localparam integer H_BACK    = 48;
-    localparam integer H_TOTAL   = H_VISIBLE + H_FRONT + H_SYNC + H_BACK;
+    localparam [9:0] H_VISIBLE = 10'd640;
+    localparam [9:0] H_FRONT   = 10'd16;
+    localparam [9:0] H_SYNC    = 10'd96;
+    localparam [9:0] H_BACK    = 10'd48;
+    localparam [9:0] H_TOTAL   = H_VISIBLE + H_FRONT + H_SYNC + H_BACK;
 
-    localparam integer V_VISIBLE = 480;
-    localparam integer V_FRONT   = 10;
-    localparam integer V_SYNC    = 2;
-    localparam integer V_BACK    = 33;
-    localparam integer V_TOTAL   = V_VISIBLE + V_FRONT + V_SYNC + V_BACK;
+    localparam [9:0] V_VISIBLE = 10'd480;
+    localparam [9:0] V_FRONT   = 10'd10;
+    localparam [9:0] V_SYNC    = 10'd2;
+    localparam [9:0] V_BACK    = 10'd33;
+    localparam [9:0] V_TOTAL   = V_VISIBLE + V_FRONT + V_SYNC + V_BACK;
 
     reg [9:0] horizontal_count;
     reg [9:0] vertical_count;
@@ -32,9 +32,9 @@ module vga_controller (
         if (reset) begin
             horizontal_count <= 10'd0;
             vertical_count   <= 10'd0;
-        end else if (horizontal_count == H_TOTAL - 1) begin
+        end else if (horizontal_count == H_TOTAL - 10'd1) begin
             horizontal_count <= 10'd0;
-            if (vertical_count == V_TOTAL - 1)
+            if (vertical_count == V_TOTAL - 10'd1)
                 vertical_count <= 10'd0;
             else
                 vertical_count <= vertical_count + 10'd1;
@@ -53,8 +53,8 @@ module vga_controller (
     assign pixel_y = vertical_count;
     assign frame_start = (horizontal_count == 10'd0) &&
                          (vertical_count == 10'd0);
-    assign frame_end = (horizontal_count == H_TOTAL - 1) &&
-                       (vertical_count == V_TOTAL - 1);
+    assign frame_end = (horizontal_count == H_TOTAL - 10'd1) &&
+                       (vertical_count == V_TOTAL - 10'd1);
 
 endmodule
 

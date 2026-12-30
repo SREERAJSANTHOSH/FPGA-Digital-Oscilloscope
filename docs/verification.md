@@ -2,7 +2,7 @@
 
 ## Automated simulation
 
-Run all 16 self-checking benches with:
+Run all 18 self-checking benches with:
 
 ```sh
 make test
@@ -25,6 +25,9 @@ version, committed-format SVG/PNG outputs, and a SHA-256 manifest in the
 | `tb_adc_interface` | Valid-gated registered sampling |
 | `tb_timebase_divider` | Divisors 1/4/16/64/256, wrap, reset, deferred/change pulse |
 | `tb_trigger_capture` | Arming, crossing, pipeline rearm, writes, hold, ready/ack |
+| `tb_trigger_capture_auto` | Capture of a flat signal after the auto timeout |
+| `tb_trigger_capture_hysteresis` | Noise rejection around the trigger level |
+| `tb_vga_sine_top` | Stored sine wave drawn across all 640 columns |
 | `tb_trigger_capture_bounds` | Record lengths 1/2/640/1024, valid gaps, boundaries |
 | `tb_sample_buffer` | Bank isolation, both ports, synchronous read latency |
 | `tb_event_cdc` | Asynchronous toggle transfer without lost/duplicate pulses |

@@ -6,6 +6,8 @@ SIM_BUILD := build/sim
 TRIGGER_SIM := $(SIM_BUILD)/tb_trigger_capture
 TRIGGER_BOUNDS_SIM := $(SIM_BUILD)/tb_trigger_capture_bounds
 TRIGGER_AUTO_SIM := $(SIM_BUILD)/tb_trigger_capture_auto
+TRIGGER_HYST_SIM := $(SIM_BUILD)/tb_trigger_capture_hysteresis
+SINE_SIM := $(SIM_BUILD)/tb_vga_sine_top
 TIMEBASE_SIM := $(SIM_BUILD)/tb_timebase_divider
 VGA_SIM := $(SIM_BUILD)/tb_vga_controller
 BUFFER_SIM := $(SIM_BUILD)/tb_sample_buffer
@@ -22,14 +24,14 @@ TOP_SIM := $(SIM_BUILD)/tb_top
 VISUAL_CAPTURE_SIM := $(SIM_BUILD)/tb_vga_visual_capture
 DOC_IMAGE_DIR := docs/images
 
-.PHONY: all test test-trigger test-trigger-bounds test-trigger-auto test-timebase test-vga test-buffer test-cdc \
+.PHONY: all test test-trigger test-trigger-bounds test-trigger-auto test-trigger-hysteresis test-vga-sine test-timebase test-vga test-buffer test-cdc \
 	test-renderer test-display-bank test-pattern test-reset test-debounce test-adc \
 	test-sync-pipeline test-vga-bringup test-top test-visual-capture \
 	simulation-artifacts docs-images clean sine-rom
 
 all: test
 
-test: test-trigger test-trigger-bounds test-trigger-auto test-timebase test-vga test-buffer test-cdc test-renderer \
+test: test-trigger test-trigger-bounds test-trigger-auto test-trigger-hysteresis test-vga-sine test-timebase test-vga test-buffer test-cdc test-renderer \
 	test-display-bank test-pattern test-reset test-debounce test-adc test-sync-pipeline \
 	test-vga-bringup test-top
 	@echo "ALL TESTS PASSED"
@@ -54,6 +56,21 @@ test-trigger-auto: | $(SIM_BUILD)
 		-o $(TRIGGER_AUTO_SIM) \
 		sim/tb_trigger_capture_auto.v rtl/trigger_capture.v
 	cd $(SIM_BUILD) && $(VVP) ./tb_trigger_capture_auto
+
+test-trigger-hysteresis: | $(SIM_BUILD)
+	$(IVERILOG) -g2012 -Wall -s tb_trigger_capture_hysteresis \
+		-o $(TRIGGER_HYST_SIM) \
+		sim/tb_trigger_capture_hysteresis.v rtl/trigger_capture.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_trigger_capture_hysteresis
+
+test-vga-sine: | $(SIM_BUILD)
+	$(PYTHON) scripts/gen_sine_rom.py --output $(SIM_BUILD)/sine_rom.v
+	$(IVERILOG) -g2012 -Wall -s tb_vga_sine_top \
+		-o $(SINE_SIM) \
+		sim/tb_vga_sine_top.v sim/Gowin_rPLL_model.v $(SIM_BUILD)/sine_rom.v \
+		rtl/vga_sine_top.v rtl/reset_sync.v rtl/vga_controller.v \
+		rtl/waveform_renderer.v rtl/vga_sync_pipeline.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_vga_sine_top
 
 test-timebase: | $(SIM_BUILD)
 	$(IVERILOG) -g2012 -Wall -s tb_timebase_divider \

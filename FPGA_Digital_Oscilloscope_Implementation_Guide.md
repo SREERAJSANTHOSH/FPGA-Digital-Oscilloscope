@@ -46,10 +46,10 @@ The checked-in base design has these intended properties:
 | Memory | Two 1024 x 8 ping-pong banks |
 | Display | 640 x 480 VGA timing from a 25.2 MHz pixel clock |
 | Color depth | One bit each for red, green, and blue |
-| Verification | 16/16 self-checking Icarus Verilog benches pass in GitHub Actions; reproducible visual artifacts included |
+| Verification | 18/18 self-checking Icarus Verilog benches pass in GitHub Actions; reproducible visual artifacts included |
 
-This is deliberately smaller than the attached generic design proposal. The
-following proposal details are **not** valid for this repository:
+The design is deliberately small. The following choices are **not** valid for
+this repository:
 
 - Basys 3/Nexys A7/DE10-Lite device selections and Xilinx `.xdc` pins
 - A 100 MHz ADC clock derived by directly assigning a board clock
@@ -107,8 +107,8 @@ flowchart LR
 2. `timebase_divider` produces a one-cycle `sample_tick` at the selected
    decimation rate; it does not stop or divide the ADC conversion clock.
 3. `adc_interface` registers an ADC code when `sample_tick` is asserted.
-4. `trigger_capture` first observes a sample below code 128, then accepts a
-   rising crossing at or above 128.
+4. `trigger_capture` first observes a sample below code 124, then accepts a
+   rising crossing at or above 128, or captures anyway after 0.1 s.
 5. The crossing sample is written at address zero, followed by 639 samples.
 6. The completed bank is published, held stable, and announced by toggling
    `frame_ready_toggle` one acquisition clock later.
@@ -333,8 +333,8 @@ replace CDC constraints and timing analysis.
 
 ## 5. RTL module guide
 
-The checked-in source is authoritative. Do not paste the generic Xilinx modules
-from the draft over these files.
+The checked-in source is authoritative. Do not replace these files with
+generic modules written for Xilinx boards.
 
 | File | Clock | Responsibility | Current status |
 | --- | --- | --- | --- |
@@ -382,15 +382,16 @@ The base state sequence is:
 ```mermaid
 stateDiagram-v2
     [*] --> Arm
-    Arm --> Wait: valid sample below threshold
-    Wait --> Capture: rising crossing; write address 0
+    Arm --> Wait: valid sample below level minus 4
+    Arm --> Capture: auto timeout
+    Wait --> Capture: rising crossing or auto timeout
     Capture --> Hold: final sample written
     Hold --> Arm: displayed bank acknowledged
 ```
 
 Important conventions:
 
-- `trigger_level` is fixed to code 128 at the top level.
+- `trigger_level` is set by the `TRIGGER_LEVEL` parameter of `top` (default 128).
 - A crossing is `previous_sample < level` and `sample >= level`.
 - The crossing sample occupies address zero.
 - `SAMPLE_COUNT=640`; addresses 0–639 must be written exactly once.
@@ -400,8 +401,10 @@ Important conventions:
   value has been stable for one acquisition clock.
 - The next write bank is the opposite of the last published bank.
 
-The base controller has no pre-trigger history, hysteresis, auto timeout,
-falling-edge selection, or single-shot input. Those belong to the advanced
+The base controller has a 4-code hysteresis (a new trigger arms only after a
+sample below code 124) and an auto trigger that captures after 0.1 s without a
+rising crossing. It has no pre-trigger history, falling-edge selection, or
+single-shot input. Those belong to the advanced
 roadmap and must not be claimed as implemented.
 
 ### 5.3 `vga_controller`
@@ -448,7 +451,7 @@ Use the Gowin `.cst` template at
 Use the timing template at
 [constraints/tangnano9k.sdc.example](constraints/tangnano9k.sdc.example) for
 the known 27 MHz input constraint and explicit PLL/ADC/CDC review items.
-Do not add the Basys 3 `.xdc` block from the attached draft; those package pins
+Do not add Basys 3 `.xdc` constraints; those package pins
 belong to a different board and vendor.
 
 The template includes only onboard assignments already tied to an official
@@ -488,7 +491,7 @@ Install Icarus Verilog and run:
 make test
 ```
 
-The aggregate runs 16 self-checking benches:
+The aggregate runs 18 self-checking benches:
 
 | Testbench | Principal checks |
 | --- | --- |
@@ -497,6 +500,9 @@ The aggregate runs 16 self-checking benches:
 | `tb_adc_interface.v` | Sample-valid gating and registered ADC code |
 | `tb_timebase_divider.v` | All five intervals, wrap, reset, deferred change, change pulse |
 | `tb_trigger_capture.v` | Trigger, pipeline rearm, exact writes, hold, ready/ack, banks |
+| `tb_trigger_capture_auto.v` | Capture of a flat signal after the auto timeout |
+| `tb_trigger_capture_hysteresis.v` | Noise rejection around the trigger level |
+| `tb_vga_sine_top.v` | Stored sine wave drawn across all 640 columns |
 | `tb_trigger_capture_bounds.v` | Counts 1, 2, 640, and 1024; gaps and threshold edges |
 | `tb_sample_buffer.v` | Bank isolation and registered dual-clock reads |
 | `tb_event_cdc.v` | Toggle event transfer without duplication |
@@ -546,7 +552,7 @@ reg [7:0] sine_lut [0:63];
 reg [5:0] sine_index;
 ```
 
-The draft's declaration `reg [7:0] lut_sine;` creates one byte, not 64 bytes;
+A declaration such as `reg [7:0] lut_sine;` creates one byte, not 64 bytes;
 assignments such as `lut_sine[63] = 128` are invalid. A self-checking test must
 also have assertions, a watchdog, a nonzero exit on failure, and a final pass
 message. Merely running a sine wave for an unspecified time does not verify the
@@ -625,7 +631,7 @@ the ADC and sample memory. Select its compile-time `PATTERN_MODE` and verify:
 
 1. vertical color bars
 2. grid and center reference
-3. border and diagonals
+3. border and one diagonal
 4. full-screen white for level and resistor checks
 
 ![RTL-simulated VGA test patterns](docs/images/vga-test-patterns.png)
@@ -640,8 +646,8 @@ Then generate the fake waveform source:
 python3 scripts/gen_sine_rom.py
 ```
 
-After those patterns pass, use a small, reviewable test top to connect the
-generated ROM to the renderer.
+After those patterns pass, build [rtl/vga_sine_top.v](rtl/vga_sine_top.v),
+which connects the generated ROM to the renderer.
 The generated `rtl/sine_rom.v` is intentionally ignored because it is a build
 artifact; reproduce it from the script.
 
@@ -703,8 +709,8 @@ validated ADC span.
 4. Adjust the source so it crosses code 128 in the rising direction.
 5. Confirm that the captured trace becomes stationary.
 6. Verify that capture alternates banks without visible tearing.
-7. Confirm that signals which never cross the fixed threshold wait rather than
-   pretending to trigger.
+7. Confirm that a signal which never crosses the threshold is still shown,
+   through auto trigger, after about 0.1 s.
 
 Pass evidence: source settings, displayed trace photo/video, sample-rate mode,
 and the exact bitstream commit.
@@ -789,7 +795,7 @@ For the base fixed trigger, record:
 - horizontal jitter in samples/pixels
 - behavior when the threshold is never crossed
 
-Hysteresis, auto timeout, falling-edge, holdoff, and pre-trigger tests belong to
+Falling-edge, holdoff, and pre-trigger tests belong to
 the advanced implementation after those features exist.
 
 ## 10. Troubleshooting
@@ -820,13 +826,13 @@ The base repository currently has these limitations:
 - no checked-in generated PLL source
 - no physical hardware validation
 - one 8-bit channel only
-- fixed code-128 rising trigger with no hysteresis
+- rising trigger only; level set at build time (`TRIGGER_LEVEL`, default 128)
 - no pre-trigger samples
 - 640 displayed/captured samples
 - no calibrated volts/div or seconds/div
 - no anti-alias filter tied automatically to decimation
 - one-bit RGB output
-- 16 self-checking benches are included, but must be executed with Icarus or CI
+- 18 self-checking benches are included, but must be executed with Icarus or CI
 - RTL simulation does not prove physical CDC, timing closure, or BSRAM mapping
 - no UART export, FFT, measurements, cursors, encoder UI, XY mode, or DVI output
 - no isolation or certified input protection
@@ -841,7 +847,7 @@ DVI-compatible output.
 
 ## 12. Definition of done
 
-- [ ] All 16 benches pass with `make test` from a clean checkout
+- [ ] All 18 benches pass with `make test` from a clean checkout
 - [ ] Reset and PLL-loss recovery pass during capture and hold
 - [ ] LED/toolchain and PLL gates are documented
 - [ ] Monitor locks to a verified 640 x 480 test pattern

@@ -49,6 +49,7 @@ clocked continuously at 27 MHz. A capture-enable pulse selects every 1st, 4th,
 | `waveform_renderer` | 25.2 MHz | Map samples to pixels and draw trace/grid colors |
 | `vga_sync_pipeline` | 25.2 MHz | Match HSYNC/VSYNC to the two-cycle RGB latency |
 | `vga_test_pattern` | Combinational | Deterministic ADC-independent display patterns |
+| `vga_sine_top` | 25.2 MHz | Draw a stored sine wave without an ADC |
 | `vga_bringup_top` | 25.2 MHz | Minimal PLL/VGA hardware bring-up integration |
 | `top` | Both | PLL, control, CDC, and module integration |
 
@@ -57,8 +58,9 @@ clocked continuously at 27 MHz. A capture-enable pulse selects every 1st, 4th,
 ```mermaid
 stateDiagram-v2
     [*] --> Arm
-    Arm --> Wait: sample below trigger level
-    Wait --> Capture: rising threshold crossing
+    Arm --> Wait: sample below level minus 4
+    Arm --> Capture: auto timeout
+    Wait --> Capture: rising crossing or auto timeout
     Capture --> Hold: 640th sample stored
     Hold --> Arm: display frame acknowledged
 ```
@@ -68,9 +70,10 @@ The crossing sample is stored at address zero. `Capture` writes the remaining
 bank; one acquisition clock later `frame_ready_toggle` changes. Both remain
 stable until the display acknowledges adoption.
 
-The current trigger is fixed at mid-scale (`8'd128`) and has no hysteresis.
-Adjustable level, slope selection, hysteresis, and pre-trigger history are
-planned enhancements.
+The trigger level is set at build time by `TRIGGER_LEVEL` (default `8'd128`).
+A 4-code hysteresis rejects small noise, and auto trigger captures after 0.1 s
+without a rising crossing. Run-time level control, slope selection, and
+pre-trigger history are planned enhancements.
 
 ## Timebase settings
 
@@ -149,6 +152,6 @@ segment.
 
 - Verify ADC clock-to-output timing and add input-delay constraints.
 - Confirm that Gowin infers the desired two-port BSRAM.
-- Add trigger hysteresis and pre-trigger samples.
+- Add pre-trigger samples and run-time trigger level control.
 - Recalculate the fixed sync delay if future renderer stages change latency.
 - Measure resource use and close timing in the actual Gowin project.

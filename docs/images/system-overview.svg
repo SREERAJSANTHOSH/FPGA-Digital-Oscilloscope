@@ -16,9 +16,9 @@ text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#172033}.title{font-size:3
 <text class="subtitle" x="38" y="70">Implemented digital path and conceptual external hardware for the Tang Nano 9K design</text>
 <rect class="concept" x="34" y="112" width="520" height="500" rx="16"/>
 <text class="domain" x="58" y="145" text-anchor="start">EXTERNAL ANALOG HARDWARE — CONCEPTUAL</text>
-<rect class="warning" x="66" y="190" width="190" height="92" rx="12" filter="url(#shadow)"/>
-<text class="node-title" x="161.0" y="224" text-anchor="middle">Safe low-voltage source</text>
-<text class="node-copy" x="161.0" y="248" text-anchor="middle">No mains / no isolation</text>
+<rect class="warning" x="50" y="190" width="228" height="92" rx="12" filter="url(#shadow)"/>
+<text class="node-title" x="164.0" y="224" text-anchor="middle">Safe low-voltage source</text>
+<text class="node-copy" x="164.0" y="248" text-anchor="middle">No mains / no isolation</text>
 <rect class="concept" x="312" y="176" width="208" height="120" rx="12" filter="url(#shadow)"/>
 <text class="node-title" x="416.0" y="210" text-anchor="middle">Input network</text>
 <text class="node-copy" x="416.0" y="234" text-anchor="middle">Protection • coupling</text>
@@ -27,7 +27,7 @@ text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#172033}.title{font-size:3
 <text class="node-title" x="295.0" y="416" text-anchor="middle">8-bit parallel ADC</text>
 <text class="node-copy" x="295.0" y="440" text-anchor="middle">Exact module, supplies,</text>
 <text class="node-copy" x="295.0" y="464" text-anchor="middle">span and timing: TBD</text>
-<path class="edge" d="M256 236 L312 236"/>
+<path class="edge" d="M278 236 L312 236"/>
 <path class="edge" d="M416 296 L330 382"/>
 <rect class="boundary" x="584" y="112" width="780" height="500" rx="16"/>
 <text class="domain" x="608" y="145" text-anchor="start">TANG NANO 9K FPGA</text>

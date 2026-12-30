@@ -1,184 +1,184 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="826" viewBox="0 0 1600 826" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="842" viewBox="0 0 1600 842" role="img" aria-labelledby="title desc">
 <title id="title">Trigger and capture simulation waveform</title>
 <desc id="desc">Signals from the passing tb_trigger_capture Icarus Verilog simulation, showing reset, sample input, trigger, capture writes, bank publication, and acknowledgement.</desc>
 <style>text{font-family:Inter,Segoe UI,Arial,sans-serif}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.label{font-size:17px;fill:#182235}.small{font-size:14px;fill:#526075}.axis{font-size:13px;fill:#64748b}.title{font-size:29px;font-weight:600;fill:#f8fafc}.subtitle{font-size:15px;fill:#cbd5e1}.grid{stroke:#d9e1ec;stroke-width:1}.wave{stroke:#087f5b;stroke-width:3;fill:none;stroke-linejoin:round}.unknown{stroke:#d97706}.bus{fill:#e8f3ff;stroke:#2563a6;stroke-width:1.5}.bus-text{font-size:13px;fill:#173b66}.event{stroke:#7c3aed;stroke-width:2;stroke-dasharray:5 5}.frame{fill:#ffffff;stroke:#cbd5e1;stroke-width:1}</style>
-<rect class="frame" x="0.5" y="0.5" width="1599" height="825" rx="16"/>
+<rect class="frame" x="0.5" y="0.5" width="1599" height="841" rx="16"/>
 <path d="M16 0.5 H1584 Q1599.5 0.5 1599.5 16 V92 H0.5 V16 Q0.5 0.5 16 0.5" fill="#0b1220"/>
 <text class="title" x="38" y="43">Trigger/capture RTL simulation</text>
 <text class="subtitle" x="38" y="70">Real VCD output from the self-checking tb_trigger_capture bench</text>
-<line class="grid" x1="218.00" y1="106" x2="218.00" y2="748"/>
-<text class="axis" x="218.00" y="97" text-anchor="middle">0 ns</text>
-<line class="grid" x1="352.00" y1="106" x2="352.00" y2="748"/>
-<text class="axis" x="352.00" y="97" text-anchor="middle">50 ns</text>
-<line class="grid" x1="486.00" y1="106" x2="486.00" y2="748"/>
-<text class="axis" x="486.00" y="97" text-anchor="middle">99 ns</text>
-<line class="grid" x1="620.00" y1="106" x2="620.00" y2="748"/>
-<text class="axis" x="620.00" y="97" text-anchor="middle">148 ns</text>
-<line class="grid" x1="754.00" y1="106" x2="754.00" y2="748"/>
-<text class="axis" x="754.00" y="97" text-anchor="middle">198 ns</text>
-<line class="grid" x1="888.00" y1="106" x2="888.00" y2="748"/>
-<text class="axis" x="888.00" y="97" text-anchor="middle">248 ns</text>
-<line class="grid" x1="1022.00" y1="106" x2="1022.00" y2="748"/>
-<text class="axis" x="1022.00" y="97" text-anchor="middle">297 ns</text>
-<line class="grid" x1="1156.00" y1="106" x2="1156.00" y2="748"/>
-<text class="axis" x="1156.00" y="97" text-anchor="middle">346 ns</text>
-<line class="grid" x1="1290.00" y1="106" x2="1290.00" y2="748"/>
-<text class="axis" x="1290.00" y="97" text-anchor="middle">396 ns</text>
-<line class="grid" x1="1424.00" y1="106" x2="1424.00" y2="748"/>
-<text class="axis" x="1424.00" y="97" text-anchor="middle">446 ns</text>
-<line class="grid" x1="1558.00" y1="106" x2="1558.00" y2="748"/>
-<text class="axis" x="1558.00" y="97" text-anchor="middle">495 ns</text>
-<text class="label mono" x="200" y="156.0" text-anchor="end">reset</text>
-<path class="wave" d="M218.00 137.00 L299.21 137.00 L299.21 164.00 L1558.00 164.00 L1558.00 164.00"/>
-<rect x="1" y="176" width="1598" height="52" fill="#f7f9fc"/>
-<text class="label mono" x="200" y="208.0" text-anchor="end">sample valid</text>
-<path class="wave" d="M218.00 216.00 L326.28 216.00 L326.28 189.00 L353.35 189.00 L353.35 216.00 L380.42 216.00 L380.42 189.00 L407.49 189.00 L407.49 216.00 L461.64 216.00 L461.64 189.00 L488.71 189.00 L488.71 216.00 L515.78 216.00 L515.78 189.00 L542.85 189.00 L542.85 216.00 L569.92 216.00 L569.92 189.00 L596.99 189.00 L596.99 216.00 L624.06 216.00 L624.06 189.00 L651.13 189.00 L651.13 216.00 L678.20 216.00 L678.20 189.00 L705.27 189.00 L705.27 216.00 L732.34 216.00 L732.34 189.00 L759.41 189.00 L759.41 216.00 L786.48 216.00 L786.48 189.00 L813.56 189.00 L813.56 216.00 L840.63 216.00 L840.63 189.00 L867.70 189.00 L867.70 216.00 L894.77 216.00 L894.77 189.00 L921.84 189.00 L921.84 216.00 L975.98 216.00 L975.98 189.00 L1003.05 189.00 L1003.05 216.00 L1084.26 216.00 L1084.26 189.00 L1111.33 189.00 L1111.33 216.00 L1138.40 216.00 L1138.40 189.00 L1165.47 189.00 L1165.47 216.00 L1192.55 216.00 L1192.55 189.00 L1219.62 189.00 L1219.62 216.00 L1246.69 216.00 L1246.69 189.00 L1273.76 189.00 L1273.76 216.00 L1300.83 216.00 L1300.83 189.00 L1327.90 189.00 L1327.90 216.00 L1354.97 216.00 L1354.97 189.00 L1382.04 189.00 L1382.04 216.00 L1409.11 216.00 L1409.11 189.00 L1436.18 189.00 L1436.18 216.00 L1463.25 216.00 L1463.25 189.00 L1490.32 189.00 L1490.32 216.00 L1517.39 216.00 L1517.39 189.00 L1544.46 189.00 L1544.46 216.00 L1558.00 216.00 L1558.00 216.00"/>
-<text class="label mono" x="200" y="260.0" text-anchor="end">sample [7:0]</text>
-<rect class="bus" x="218.00" y="238" width="108.28" height="32" rx="4"/>
-<text class="bus-text mono" x="272.14" y="259.0" text-anchor="middle">0x0</text>
-<rect class="bus" x="326.28" y="238" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="353.35" y="259.0" text-anchor="middle">0x5A</text>
-<rect class="bus" x="380.42" y="238" width="81.21" height="32" rx="4"/>
-<text class="bus-text mono" x="421.03" y="259.0" text-anchor="middle">0x6E</text>
-<rect class="bus" x="461.64" y="238" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="488.71" y="259.0" text-anchor="middle">0x5A</text>
-<rect class="bus" x="515.78" y="238" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="542.85" y="259.0" text-anchor="middle">0x6E</text>
-<rect class="bus" x="569.92" y="238" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="596.99" y="259.0" text-anchor="middle">0x6F</text>
-<rect class="bus" x="624.06" y="238" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="651.13" y="259.0" text-anchor="middle">0x70</text>
-<rect class="bus" x="678.20" y="238" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="705.27" y="259.0" text-anchor="middle">0x71</text>
-<rect class="bus" x="732.34" y="238" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="759.41" y="259.0" text-anchor="middle">0x72</text>
-<rect class="bus" x="786.48" y="238" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="813.56" y="259.0" text-anchor="middle">0x73</text>
-<rect class="bus" x="840.63" y="238" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="867.70" y="259.0" text-anchor="middle">0x74</text>
-<rect class="bus" x="894.77" y="238" width="81.21" height="32" rx="4"/>
-<text class="bus-text mono" x="935.37" y="259.0" text-anchor="middle">0x75</text>
-<rect class="bus" x="975.98" y="238" width="108.28" height="32" rx="4"/>
-<text class="bus-text mono" x="1030.12" y="259.0" text-anchor="middle">0x78</text>
-<rect class="bus" x="1084.26" y="238" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1111.33" y="259.0" text-anchor="middle">0x50</text>
-<rect class="bus" x="1138.40" y="238" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1165.47" y="259.0" text-anchor="middle">0x69</text>
-<rect class="bus" x="1192.55" y="238" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1219.62" y="259.0" text-anchor="middle">0x6A</text>
-<rect class="bus" x="1246.69" y="238" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1273.76" y="259.0" text-anchor="middle">0x6B</text>
-<rect class="bus" x="1300.83" y="238" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1327.90" y="259.0" text-anchor="middle">0x6C</text>
-<rect class="bus" x="1354.97" y="238" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1382.04" y="259.0" text-anchor="middle">0x6D</text>
-<rect class="bus" x="1409.11" y="238" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1436.18" y="259.0" text-anchor="middle">0x6E</text>
-<rect class="bus" x="1463.25" y="238" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1490.32" y="259.0" text-anchor="middle">0x6F</text>
-<rect class="bus" x="1517.39" y="238" width="40.61" height="32" rx="4"/>
-<text class="bus-text mono" x="1537.70" y="259.0" text-anchor="middle">0x70</text>
-<rect x="1" y="280" width="1598" height="52" fill="#f7f9fc"/>
-<text class="label mono" x="200" y="312.0" text-anchor="end">rearm</text>
-<path class="wave" d="M218.00 320.00 L380.42 320.00 L380.42 293.00 L407.49 293.00 L407.49 320.00 L1558.00 320.00 L1558.00 320.00"/>
-<text class="label mono" x="200" y="364.0" text-anchor="end">triggered</text>
-<path class="wave" d="M218.00 358.00 L231.54 358.00 L231.54 372.00 L515.78 372.00 L515.78 345.00 L1043.66 345.00 L1043.66 372.00 L1138.40 372.00 L1138.40 345.00 L1558.00 345.00 L1558.00 345.00"/>
-<rect x="1" y="384" width="1598" height="52" fill="#f7f9fc"/>
-<text class="label mono" x="200" y="416.0" text-anchor="end">write enable</text>
-<path class="wave" d="M218.00 424.00 L515.78 424.00 L515.78 397.00 L542.85 397.00 L542.85 424.00 L569.92 424.00 L569.92 397.00 L596.99 397.00 L596.99 424.00 L624.06 424.00 L624.06 397.00 L651.13 397.00 L651.13 424.00 L678.20 424.00 L678.20 397.00 L705.27 397.00 L705.27 424.00 L732.34 424.00 L732.34 397.00 L759.41 397.00 L759.41 424.00 L786.48 424.00 L786.48 397.00 L813.56 397.00 L813.56 424.00 L840.63 424.00 L840.63 397.00 L867.70 397.00 L867.70 424.00 L894.77 424.00 L894.77 397.00 L908.30 397.00 L908.30 424.00 L1138.40 424.00 L1138.40 397.00 L1165.47 397.00 L1165.47 424.00 L1192.55 424.00 L1192.55 397.00 L1219.62 397.00 L1219.62 424.00 L1246.69 424.00 L1246.69 397.00 L1273.76 397.00 L1273.76 424.00 L1300.83 424.00 L1300.83 397.00 L1327.90 397.00 L1327.90 424.00 L1354.97 424.00 L1354.97 397.00 L1382.04 397.00 L1382.04 424.00 L1409.11 424.00 L1409.11 397.00 L1436.18 397.00 L1436.18 424.00 L1463.25 424.00 L1463.25 397.00 L1490.32 397.00 L1490.32 424.00 L1517.39 424.00 L1517.39 397.00 L1530.93 397.00 L1530.93 424.00 L1558.00 424.00 L1558.00 424.00"/>
-<text class="label mono" x="200" y="468.0" text-anchor="end">write bank</text>
-<path class="wave" d="M218.00 462.00 L231.54 462.00 L231.54 449.00 L1043.66 449.00 L1043.66 476.00 L1558.00 476.00 L1558.00 476.00"/>
-<rect x="1" y="488" width="1598" height="52" fill="#f7f9fc"/>
-<text class="label mono" x="200" y="520.0" text-anchor="end">write address</text>
-<rect class="bus" x="218.00" y="498" width="13.54" height="32" rx="4"/>
-<rect class="bus" x="231.54" y="498" width="297.78" height="32" rx="4"/>
-<text class="bus-text mono" x="380.42" y="519.0" text-anchor="middle">0</text>
-<rect class="bus" x="529.31" y="498" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="556.38" y="519.0" text-anchor="middle">1</text>
-<rect class="bus" x="583.45" y="498" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="610.53" y="519.0" text-anchor="middle">2</text>
-<rect class="bus" x="637.60" y="498" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="664.67" y="519.0" text-anchor="middle">3</text>
-<rect class="bus" x="691.74" y="498" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="718.81" y="519.0" text-anchor="middle">4</text>
-<rect class="bus" x="745.88" y="498" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="772.95" y="519.0" text-anchor="middle">5</text>
-<rect class="bus" x="800.02" y="498" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="827.09" y="519.0" text-anchor="middle">6</text>
-<rect class="bus" x="854.16" y="498" width="189.49" height="32" rx="4"/>
-<text class="bus-text mono" x="948.91" y="519.0" text-anchor="middle">7</text>
-<rect class="bus" x="1043.66" y="498" width="108.28" height="32" rx="4"/>
-<text class="bus-text mono" x="1097.80" y="519.0" text-anchor="middle">0</text>
-<rect class="bus" x="1151.94" y="498" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1179.01" y="519.0" text-anchor="middle">1</text>
-<rect class="bus" x="1206.08" y="498" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1233.15" y="519.0" text-anchor="middle">2</text>
-<rect class="bus" x="1260.22" y="498" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1287.29" y="519.0" text-anchor="middle">3</text>
-<rect class="bus" x="1314.36" y="498" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1341.43" y="519.0" text-anchor="middle">4</text>
-<rect class="bus" x="1368.51" y="498" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1395.58" y="519.0" text-anchor="middle">5</text>
-<rect class="bus" x="1422.65" y="498" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1449.72" y="519.0" text-anchor="middle">6</text>
-<rect class="bus" x="1476.79" y="498" width="81.21" height="32" rx="4"/>
-<text class="bus-text mono" x="1517.39" y="519.0" text-anchor="middle">7</text>
-<text class="label mono" x="200" y="572.0" text-anchor="end">write data</text>
-<rect class="bus" x="218.00" y="550" width="108.28" height="32" rx="4"/>
-<text class="bus-text mono" x="272.14" y="571.0" text-anchor="middle">0x0</text>
-<rect class="bus" x="326.28" y="550" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="353.35" y="571.0" text-anchor="middle">0x5A</text>
-<rect class="bus" x="380.42" y="550" width="81.21" height="32" rx="4"/>
-<text class="bus-text mono" x="421.03" y="571.0" text-anchor="middle">0x6E</text>
-<rect class="bus" x="461.64" y="550" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="488.71" y="571.0" text-anchor="middle">0x5A</text>
-<rect class="bus" x="515.78" y="550" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="542.85" y="571.0" text-anchor="middle">0x6E</text>
-<rect class="bus" x="569.92" y="550" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="596.99" y="571.0" text-anchor="middle">0x6F</text>
-<rect class="bus" x="624.06" y="550" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="651.13" y="571.0" text-anchor="middle">0x70</text>
-<rect class="bus" x="678.20" y="550" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="705.27" y="571.0" text-anchor="middle">0x71</text>
-<rect class="bus" x="732.34" y="550" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="759.41" y="571.0" text-anchor="middle">0x72</text>
-<rect class="bus" x="786.48" y="550" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="813.56" y="571.0" text-anchor="middle">0x73</text>
-<rect class="bus" x="840.63" y="550" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="867.70" y="571.0" text-anchor="middle">0x74</text>
-<rect class="bus" x="894.77" y="550" width="81.21" height="32" rx="4"/>
-<text class="bus-text mono" x="935.37" y="571.0" text-anchor="middle">0x75</text>
-<rect class="bus" x="975.98" y="550" width="108.28" height="32" rx="4"/>
-<text class="bus-text mono" x="1030.12" y="571.0" text-anchor="middle">0x78</text>
-<rect class="bus" x="1084.26" y="550" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1111.33" y="571.0" text-anchor="middle">0x50</text>
-<rect class="bus" x="1138.40" y="550" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1165.47" y="571.0" text-anchor="middle">0x69</text>
-<rect class="bus" x="1192.55" y="550" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1219.62" y="571.0" text-anchor="middle">0x6A</text>
-<rect class="bus" x="1246.69" y="550" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1273.76" y="571.0" text-anchor="middle">0x6B</text>
-<rect class="bus" x="1300.83" y="550" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1327.90" y="571.0" text-anchor="middle">0x6C</text>
-<rect class="bus" x="1354.97" y="550" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1382.04" y="571.0" text-anchor="middle">0x6D</text>
-<rect class="bus" x="1409.11" y="550" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1436.18" y="571.0" text-anchor="middle">0x6E</text>
-<rect class="bus" x="1463.25" y="550" width="54.14" height="32" rx="4"/>
-<text class="bus-text mono" x="1490.32" y="571.0" text-anchor="middle">0x6F</text>
-<rect class="bus" x="1517.39" y="550" width="40.61" height="32" rx="4"/>
-<text class="bus-text mono" x="1537.70" y="571.0" text-anchor="middle">0x70</text>
-<rect x="1" y="592" width="1598" height="52" fill="#f7f9fc"/>
-<text class="label mono" x="200" y="624.0" text-anchor="end">published bank</text>
-<path class="wave" d="M218.00 618.00 L231.54 618.00 L231.54 632.00 L908.30 632.00 L908.30 605.00 L1530.93 605.00 L1530.93 632.00 L1558.00 632.00 L1558.00 632.00"/>
-<text class="label mono" x="200" y="676.0" text-anchor="end">frame ready toggle</text>
-<path class="wave" d="M218.00 670.00 L231.54 670.00 L231.54 684.00 L935.37 684.00 L935.37 657.00 L1558.00 657.00 L1558.00 684.00"/>
-<rect x="1" y="696" width="1598" height="52" fill="#f7f9fc"/>
-<text class="label mono" x="200" y="728.0" text-anchor="end">frame acknowledge</text>
-<path class="wave" d="M218.00 736.00 L1030.12 736.00 L1030.12 709.00 L1057.19 709.00 L1057.19 736.00 L1558.00 736.00 L1558.00 736.00"/>
-<line class="event" x1="515.78" y1="106" x2="515.78" y2="748"/>
-<text x="522.78" y="120" font-size="14" fill="#6d28d9">accepted trigger</text>
-<text class="small" x="38" y="787">Generated only after the self-checking simulation passes. Source: build/sim/trigger_capture.vcd</text>
-<text class="small mono" x="1562" y="787" text-anchor="end">timescale: 0.001 ns/tick</text>
+<line class="grid" x1="218.00" y1="122" x2="218.00" y2="764"/>
+<text class="axis" x="218.00" y="113" text-anchor="middle">0 ns</text>
+<line class="grid" x1="352.00" y1="122" x2="352.00" y2="764"/>
+<text class="axis" x="352.00" y="113" text-anchor="middle">50 ns</text>
+<line class="grid" x1="486.00" y1="122" x2="486.00" y2="764"/>
+<text class="axis" x="486.00" y="113" text-anchor="middle">99 ns</text>
+<line class="grid" x1="620.00" y1="122" x2="620.00" y2="764"/>
+<text class="axis" x="620.00" y="113" text-anchor="middle">148 ns</text>
+<line class="grid" x1="754.00" y1="122" x2="754.00" y2="764"/>
+<text class="axis" x="754.00" y="113" text-anchor="middle">198 ns</text>
+<line class="grid" x1="888.00" y1="122" x2="888.00" y2="764"/>
+<text class="axis" x="888.00" y="113" text-anchor="middle">248 ns</text>
+<line class="grid" x1="1022.00" y1="122" x2="1022.00" y2="764"/>
+<text class="axis" x="1022.00" y="113" text-anchor="middle">297 ns</text>
+<line class="grid" x1="1156.00" y1="122" x2="1156.00" y2="764"/>
+<text class="axis" x="1156.00" y="113" text-anchor="middle">346 ns</text>
+<line class="grid" x1="1290.00" y1="122" x2="1290.00" y2="764"/>
+<text class="axis" x="1290.00" y="113" text-anchor="middle">396 ns</text>
+<line class="grid" x1="1424.00" y1="122" x2="1424.00" y2="764"/>
+<text class="axis" x="1424.00" y="113" text-anchor="middle">446 ns</text>
+<line class="grid" x1="1558.00" y1="122" x2="1558.00" y2="764"/>
+<text class="axis" x="1558.00" y="113" text-anchor="middle">495 ns</text>
+<text class="label mono" x="200" y="172.0" text-anchor="end">reset</text>
+<path class="wave" d="M218.00 153.00 L299.21 153.00 L299.21 180.00 L1558.00 180.00 L1558.00 180.00"/>
+<rect x="1" y="192" width="1598" height="52" fill="#f7f9fc"/>
+<text class="label mono" x="200" y="224.0" text-anchor="end">sample valid</text>
+<path class="wave" d="M218.00 232.00 L326.28 232.00 L326.28 205.00 L353.35 205.00 L353.35 232.00 L380.42 232.00 L380.42 205.00 L407.49 205.00 L407.49 232.00 L461.64 232.00 L461.64 205.00 L488.71 205.00 L488.71 232.00 L515.78 232.00 L515.78 205.00 L542.85 205.00 L542.85 232.00 L569.92 232.00 L569.92 205.00 L596.99 205.00 L596.99 232.00 L624.06 232.00 L624.06 205.00 L651.13 205.00 L651.13 232.00 L678.20 232.00 L678.20 205.00 L705.27 205.00 L705.27 232.00 L732.34 232.00 L732.34 205.00 L759.41 205.00 L759.41 232.00 L786.48 232.00 L786.48 205.00 L813.56 205.00 L813.56 232.00 L840.63 232.00 L840.63 205.00 L867.70 205.00 L867.70 232.00 L894.77 232.00 L894.77 205.00 L921.84 205.00 L921.84 232.00 L975.98 232.00 L975.98 205.00 L1003.05 205.00 L1003.05 232.00 L1084.26 232.00 L1084.26 205.00 L1111.33 205.00 L1111.33 232.00 L1138.40 232.00 L1138.40 205.00 L1165.47 205.00 L1165.47 232.00 L1192.55 232.00 L1192.55 205.00 L1219.62 205.00 L1219.62 232.00 L1246.69 232.00 L1246.69 205.00 L1273.76 205.00 L1273.76 232.00 L1300.83 232.00 L1300.83 205.00 L1327.90 205.00 L1327.90 232.00 L1354.97 232.00 L1354.97 205.00 L1382.04 205.00 L1382.04 232.00 L1409.11 232.00 L1409.11 205.00 L1436.18 205.00 L1436.18 232.00 L1463.25 232.00 L1463.25 205.00 L1490.32 205.00 L1490.32 232.00 L1517.39 232.00 L1517.39 205.00 L1544.46 205.00 L1544.46 232.00 L1558.00 232.00 L1558.00 232.00"/>
+<text class="label mono" x="200" y="276.0" text-anchor="end">sample [7:0]</text>
+<rect class="bus" x="218.00" y="254" width="108.28" height="32" rx="4"/>
+<text class="bus-text mono" x="272.14" y="275.0" text-anchor="middle">0x0</text>
+<rect class="bus" x="326.28" y="254" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="353.35" y="275.0" text-anchor="middle">0x5A</text>
+<rect class="bus" x="380.42" y="254" width="81.21" height="32" rx="4"/>
+<text class="bus-text mono" x="421.03" y="275.0" text-anchor="middle">0x6E</text>
+<rect class="bus" x="461.64" y="254" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="488.71" y="275.0" text-anchor="middle">0x5A</text>
+<rect class="bus" x="515.78" y="254" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="542.85" y="275.0" text-anchor="middle">0x6E</text>
+<rect class="bus" x="569.92" y="254" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="596.99" y="275.0" text-anchor="middle">0x6F</text>
+<rect class="bus" x="624.06" y="254" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="651.13" y="275.0" text-anchor="middle">0x70</text>
+<rect class="bus" x="678.20" y="254" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="705.27" y="275.0" text-anchor="middle">0x71</text>
+<rect class="bus" x="732.34" y="254" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="759.41" y="275.0" text-anchor="middle">0x72</text>
+<rect class="bus" x="786.48" y="254" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="813.56" y="275.0" text-anchor="middle">0x73</text>
+<rect class="bus" x="840.63" y="254" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="867.70" y="275.0" text-anchor="middle">0x74</text>
+<rect class="bus" x="894.77" y="254" width="81.21" height="32" rx="4"/>
+<text class="bus-text mono" x="935.37" y="275.0" text-anchor="middle">0x75</text>
+<rect class="bus" x="975.98" y="254" width="108.28" height="32" rx="4"/>
+<text class="bus-text mono" x="1030.12" y="275.0" text-anchor="middle">0x78</text>
+<rect class="bus" x="1084.26" y="254" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1111.33" y="275.0" text-anchor="middle">0x50</text>
+<rect class="bus" x="1138.40" y="254" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1165.47" y="275.0" text-anchor="middle">0x69</text>
+<rect class="bus" x="1192.55" y="254" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1219.62" y="275.0" text-anchor="middle">0x6A</text>
+<rect class="bus" x="1246.69" y="254" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1273.76" y="275.0" text-anchor="middle">0x6B</text>
+<rect class="bus" x="1300.83" y="254" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1327.90" y="275.0" text-anchor="middle">0x6C</text>
+<rect class="bus" x="1354.97" y="254" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1382.04" y="275.0" text-anchor="middle">0x6D</text>
+<rect class="bus" x="1409.11" y="254" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1436.18" y="275.0" text-anchor="middle">0x6E</text>
+<rect class="bus" x="1463.25" y="254" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1490.32" y="275.0" text-anchor="middle">0x6F</text>
+<rect class="bus" x="1517.39" y="254" width="40.61" height="32" rx="4"/>
+<text class="bus-text mono" x="1537.70" y="275.0" text-anchor="middle">0x70</text>
+<rect x="1" y="296" width="1598" height="52" fill="#f7f9fc"/>
+<text class="label mono" x="200" y="328.0" text-anchor="end">rearm</text>
+<path class="wave" d="M218.00 336.00 L380.42 336.00 L380.42 309.00 L407.49 309.00 L407.49 336.00 L1558.00 336.00 L1558.00 336.00"/>
+<text class="label mono" x="200" y="380.0" text-anchor="end">triggered</text>
+<path class="wave" d="M218.00 374.00 L231.54 374.00 L231.54 388.00 L515.78 388.00 L515.78 361.00 L1043.66 361.00 L1043.66 388.00 L1138.40 388.00 L1138.40 361.00 L1558.00 361.00 L1558.00 361.00"/>
+<rect x="1" y="400" width="1598" height="52" fill="#f7f9fc"/>
+<text class="label mono" x="200" y="432.0" text-anchor="end">write enable</text>
+<path class="wave" d="M218.00 440.00 L515.78 440.00 L515.78 413.00 L542.85 413.00 L542.85 440.00 L569.92 440.00 L569.92 413.00 L596.99 413.00 L596.99 440.00 L624.06 440.00 L624.06 413.00 L651.13 413.00 L651.13 440.00 L678.20 440.00 L678.20 413.00 L705.27 413.00 L705.27 440.00 L732.34 440.00 L732.34 413.00 L759.41 413.00 L759.41 440.00 L786.48 440.00 L786.48 413.00 L813.56 413.00 L813.56 440.00 L840.63 440.00 L840.63 413.00 L867.70 413.00 L867.70 440.00 L894.77 440.00 L894.77 413.00 L908.30 413.00 L908.30 440.00 L1138.40 440.00 L1138.40 413.00 L1165.47 413.00 L1165.47 440.00 L1192.55 440.00 L1192.55 413.00 L1219.62 413.00 L1219.62 440.00 L1246.69 440.00 L1246.69 413.00 L1273.76 413.00 L1273.76 440.00 L1300.83 440.00 L1300.83 413.00 L1327.90 413.00 L1327.90 440.00 L1354.97 440.00 L1354.97 413.00 L1382.04 413.00 L1382.04 440.00 L1409.11 440.00 L1409.11 413.00 L1436.18 413.00 L1436.18 440.00 L1463.25 440.00 L1463.25 413.00 L1490.32 413.00 L1490.32 440.00 L1517.39 440.00 L1517.39 413.00 L1530.93 413.00 L1530.93 440.00 L1558.00 440.00 L1558.00 440.00"/>
+<text class="label mono" x="200" y="484.0" text-anchor="end">write bank</text>
+<path class="wave" d="M218.00 478.00 L231.54 478.00 L231.54 465.00 L1043.66 465.00 L1043.66 492.00 L1558.00 492.00 L1558.00 492.00"/>
+<rect x="1" y="504" width="1598" height="52" fill="#f7f9fc"/>
+<text class="label mono" x="200" y="536.0" text-anchor="end">write address</text>
+<rect class="bus" x="218.00" y="514" width="13.54" height="32" rx="4"/>
+<rect class="bus" x="231.54" y="514" width="297.78" height="32" rx="4"/>
+<text class="bus-text mono" x="380.42" y="535.0" text-anchor="middle">0</text>
+<rect class="bus" x="529.31" y="514" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="556.38" y="535.0" text-anchor="middle">1</text>
+<rect class="bus" x="583.45" y="514" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="610.53" y="535.0" text-anchor="middle">2</text>
+<rect class="bus" x="637.60" y="514" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="664.67" y="535.0" text-anchor="middle">3</text>
+<rect class="bus" x="691.74" y="514" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="718.81" y="535.0" text-anchor="middle">4</text>
+<rect class="bus" x="745.88" y="514" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="772.95" y="535.0" text-anchor="middle">5</text>
+<rect class="bus" x="800.02" y="514" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="827.09" y="535.0" text-anchor="middle">6</text>
+<rect class="bus" x="854.16" y="514" width="189.49" height="32" rx="4"/>
+<text class="bus-text mono" x="948.91" y="535.0" text-anchor="middle">7</text>
+<rect class="bus" x="1043.66" y="514" width="108.28" height="32" rx="4"/>
+<text class="bus-text mono" x="1097.80" y="535.0" text-anchor="middle">0</text>
+<rect class="bus" x="1151.94" y="514" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1179.01" y="535.0" text-anchor="middle">1</text>
+<rect class="bus" x="1206.08" y="514" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1233.15" y="535.0" text-anchor="middle">2</text>
+<rect class="bus" x="1260.22" y="514" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1287.29" y="535.0" text-anchor="middle">3</text>
+<rect class="bus" x="1314.36" y="514" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1341.43" y="535.0" text-anchor="middle">4</text>
+<rect class="bus" x="1368.51" y="514" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1395.58" y="535.0" text-anchor="middle">5</text>
+<rect class="bus" x="1422.65" y="514" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1449.72" y="535.0" text-anchor="middle">6</text>
+<rect class="bus" x="1476.79" y="514" width="81.21" height="32" rx="4"/>
+<text class="bus-text mono" x="1517.39" y="535.0" text-anchor="middle">7</text>
+<text class="label mono" x="200" y="588.0" text-anchor="end">write data</text>
+<rect class="bus" x="218.00" y="566" width="108.28" height="32" rx="4"/>
+<text class="bus-text mono" x="272.14" y="587.0" text-anchor="middle">0x0</text>
+<rect class="bus" x="326.28" y="566" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="353.35" y="587.0" text-anchor="middle">0x5A</text>
+<rect class="bus" x="380.42" y="566" width="81.21" height="32" rx="4"/>
+<text class="bus-text mono" x="421.03" y="587.0" text-anchor="middle">0x6E</text>
+<rect class="bus" x="461.64" y="566" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="488.71" y="587.0" text-anchor="middle">0x5A</text>
+<rect class="bus" x="515.78" y="566" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="542.85" y="587.0" text-anchor="middle">0x6E</text>
+<rect class="bus" x="569.92" y="566" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="596.99" y="587.0" text-anchor="middle">0x6F</text>
+<rect class="bus" x="624.06" y="566" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="651.13" y="587.0" text-anchor="middle">0x70</text>
+<rect class="bus" x="678.20" y="566" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="705.27" y="587.0" text-anchor="middle">0x71</text>
+<rect class="bus" x="732.34" y="566" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="759.41" y="587.0" text-anchor="middle">0x72</text>
+<rect class="bus" x="786.48" y="566" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="813.56" y="587.0" text-anchor="middle">0x73</text>
+<rect class="bus" x="840.63" y="566" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="867.70" y="587.0" text-anchor="middle">0x74</text>
+<rect class="bus" x="894.77" y="566" width="81.21" height="32" rx="4"/>
+<text class="bus-text mono" x="935.37" y="587.0" text-anchor="middle">0x75</text>
+<rect class="bus" x="975.98" y="566" width="108.28" height="32" rx="4"/>
+<text class="bus-text mono" x="1030.12" y="587.0" text-anchor="middle">0x78</text>
+<rect class="bus" x="1084.26" y="566" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1111.33" y="587.0" text-anchor="middle">0x50</text>
+<rect class="bus" x="1138.40" y="566" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1165.47" y="587.0" text-anchor="middle">0x69</text>
+<rect class="bus" x="1192.55" y="566" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1219.62" y="587.0" text-anchor="middle">0x6A</text>
+<rect class="bus" x="1246.69" y="566" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1273.76" y="587.0" text-anchor="middle">0x6B</text>
+<rect class="bus" x="1300.83" y="566" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1327.90" y="587.0" text-anchor="middle">0x6C</text>
+<rect class="bus" x="1354.97" y="566" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1382.04" y="587.0" text-anchor="middle">0x6D</text>
+<rect class="bus" x="1409.11" y="566" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1436.18" y="587.0" text-anchor="middle">0x6E</text>
+<rect class="bus" x="1463.25" y="566" width="54.14" height="32" rx="4"/>
+<text class="bus-text mono" x="1490.32" y="587.0" text-anchor="middle">0x6F</text>
+<rect class="bus" x="1517.39" y="566" width="40.61" height="32" rx="4"/>
+<text class="bus-text mono" x="1537.70" y="587.0" text-anchor="middle">0x70</text>
+<rect x="1" y="608" width="1598" height="52" fill="#f7f9fc"/>
+<text class="label mono" x="200" y="640.0" text-anchor="end">published bank</text>
+<path class="wave" d="M218.00 634.00 L231.54 634.00 L231.54 648.00 L908.30 648.00 L908.30 621.00 L1530.93 621.00 L1530.93 648.00 L1558.00 648.00 L1558.00 648.00"/>
+<text class="label mono" x="200" y="692.0" text-anchor="end">frame ready toggle</text>
+<path class="wave" d="M218.00 686.00 L231.54 686.00 L231.54 700.00 L935.37 700.00 L935.37 673.00 L1558.00 673.00 L1558.00 700.00"/>
+<rect x="1" y="712" width="1598" height="52" fill="#f7f9fc"/>
+<text class="label mono" x="200" y="744.0" text-anchor="end">frame acknowledge</text>
+<path class="wave" d="M218.00 752.00 L1030.12 752.00 L1030.12 725.00 L1057.19 725.00 L1057.19 752.00 L1558.00 752.00 L1558.00 752.00"/>
+<line class="event" x1="515.78" y1="122" x2="515.78" y2="764"/>
+<text x="522.78" y="136" font-size="14" fill="#6d28d9">accepted trigger</text>
+<text class="small" x="38" y="803">Generated only after the self-checking simulation passes. Source: build/sim/trigger_capture.vcd</text>
+<text class="small mono" x="1562" y="803" text-anchor="end">timescale: 0.001 ns/tick</text>
 </svg>

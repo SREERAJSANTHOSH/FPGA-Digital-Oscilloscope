@@ -58,8 +58,12 @@ module tb_vga_visual_capture;
                  output_x = output_x + 1) begin
                 mode = ((output_y >= PANEL_HEIGHT) ? 2'd2 : 2'd0) +
                        ((output_x >= PANEL_WIDTH) ? 2'd1 : 2'd0);
-                pixel_x = (output_x % PANEL_WIDTH) * 2;
-                pixel_y = (output_y % PANEL_HEIGHT) * 2;
+                // Half resolution, but keep the last column and row (639, 479) so
+                // the right and bottom borders appear.
+                pixel_x = (output_x % PANEL_WIDTH == PANEL_WIDTH - 1) ?
+                          10'd639 : (output_x % PANEL_WIDTH) * 2;
+                pixel_y = (output_y % PANEL_HEIGHT == PANEL_HEIGHT - 1) ?
+                          10'd479 : (output_y % PANEL_HEIGHT) * 2;
                 #1;
 
                 red_code   = red   ? 255 : 0;

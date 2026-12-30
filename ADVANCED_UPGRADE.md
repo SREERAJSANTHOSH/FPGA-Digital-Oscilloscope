@@ -50,7 +50,7 @@ Every phase contains four things:
 | --- | --- | --- |
 | Channels | 1 | 2 synchronized channels plus XY mode |
 | ADC clock | 27 MHz | 27 MHz continuous clock per ADC |
-| Trigger | Fixed rising edge | Rise/fall/either, level, hysteresis, pulse width, auto/normal/single, holdoff |
+| Trigger | Rising edge with hysteresis and auto | Rise/fall/either, level, hysteresis, pulse width, auto/normal/single, holdoff |
 | Pre-trigger | None | Adjustable 0–100% record position |
 | Capture depth | 640 samples | 4096 samples per channel |
 | Viewing | One sample/column | Pan plus 1x/2x/4x/8x zoom |
@@ -304,7 +304,7 @@ IO_LOC "clk_27m" 52;
 IO_PORT "clk_27m" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 
 IO_LOC "reset_button_n" 4;
-IO_PORT "reset_button_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_PORT "reset_button_n" IO_TYPE=LVCMOS18 PULL_MODE=UP;
 
 // TODO: resolve every signal below from the board schematic and wiring table.
 // adc1_d[7:0], adc1_clk, adc1_otr

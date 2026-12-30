@@ -74,10 +74,10 @@ def system_overview(output: Path):
     )
     svg.rect(34, 112, 520, 500, "concept", 16)
     svg.text(58, 145, "EXTERNAL ANALOG HARDWARE — CONCEPTUAL", "domain", "start")
-    node(svg, 66, 190, 190, 92, ["Safe low-voltage source", "No mains / no isolation"], "warning")
+    node(svg, 50, 190, 228, 92, ["Safe low-voltage source", "No mains / no isolation"], "warning")
     node(svg, 312, 176, 208, 120, ["Input network", "Protection • coupling", "bias • anti-alias"], "concept")
     node(svg, 185, 382, 220, 116, ["8-bit parallel ADC", "Exact module, supplies,", "span and timing: TBD"], "concept")
-    svg.arrow(256, 236, 312, 236)
+    svg.arrow(278, 236, 312, 236)
     svg.arrow(416, 296, 330, 382)
 
     svg.rect(584, 112, 780, 500, "boundary", 16)

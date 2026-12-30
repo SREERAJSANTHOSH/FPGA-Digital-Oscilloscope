@@ -7,7 +7,10 @@ module trigger_capture #(
     parameter integer SAMPLE_COUNT = 640,
     // Clock cycles to wait for a trigger before capturing anyway
     // (2,700,000 = 0.1 s at 27 MHz). Set to 0 to disable auto trigger.
-    parameter integer AUTO_CYCLES = 2700000
+    parameter integer AUTO_CYCLES = 2700000,
+    // The signal must fall this far below the level before a new trigger is
+    // armed, so that noise does not cause false triggers. 0 disables it.
+    parameter [7:0]   HYSTERESIS = 8'd4
 ) (
     input  wire       clk,
     input  wire       reset,
@@ -33,8 +36,11 @@ module trigger_capture #(
     reg [7:0] previous_sample;
     reg publish_pending;
 
-    localparam [9:0] LAST_ADDR = SAMPLE_COUNT - 1;
+    localparam [9:0] LAST_ADDR = SAMPLE_COUNT[9:0] - 10'd1;
 
+    // Saturate at zero so a small trigger level cannot wrap around.
+    wire [7:0] arm_level = (trigger_level > HYSTERESIS) ?
+                           trigger_level - HYSTERESIS : 8'd0;
     wire trigger_crossing = (previous_sample < trigger_level) &&
                             (sample >= trigger_level);
 
@@ -110,7 +116,7 @@ module trigger_capture #(
                     end
                 end else case (state)
                     STATE_ARM: begin
-                        if (sample < trigger_level)
+                        if (sample < arm_level || arm_level == 8'd0)
                             state <= STATE_WAIT;
                     end
 

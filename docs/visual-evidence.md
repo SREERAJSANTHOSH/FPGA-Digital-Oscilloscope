@@ -32,7 +32,7 @@ tb_trigger_capture -> trigger_capture.vcd -> render_vcd_svg.py -> SVG
 tb_vga_visual_capture + vga_test_pattern -> PPM -> ppm_to_png.py -> PNG
 ```
 
-GitHub Actions runs the full 15-bench suite first. Only after it passes does the
+GitHub Actions runs the full 18-bench suite first. Only after it passes does the
 workflow generate and upload a `simulation-evidence` artifact containing:
 
 - `trigger_capture.vcd`

@@ -30,7 +30,7 @@ Milestone: raw codes respond monotonically to a safe known input.
 
 ## Phase 4 — Triggered acquisition
 
-- [ ] Run all 16 self-checking simulations in CI
+- [ ] Run all 18 self-checking simulations in CI
 - [ ] Confirm a 640-sample bank is published atomically
 - [ ] Confirm every publication receives exactly one display acknowledgement
 - [ ] Test sine and square-wave frequencies selected to show at least two cycles
@@ -41,7 +41,8 @@ Milestone: a repeatable periodic input appears stationary.
 
 ## Phase 5 — Measurement and polish
 
-- [ ] Add adjustable trigger level and hysteresis
+- [x] Add trigger hysteresis and auto trigger (simulation only)
+- [ ] Add run-time trigger level control
 - [ ] Add volts/div and seconds/div calibration
 - [ ] Measure frequency and peak-to-peak value
 - [ ] Add on-screen text
@@ -56,7 +57,7 @@ bandwidth, aliasing, and safe input limits have measured evidence.
 ## Stretch goals
 
 - Pre-trigger history
-- Falling/auto/single-shot trigger modes
+- Falling-edge and single-shot trigger modes
 - UART sample export and Python plotting
 - Averaging or FIR filtering
 - HDMI output

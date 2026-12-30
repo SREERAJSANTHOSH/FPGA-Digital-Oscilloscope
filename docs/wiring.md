@@ -83,7 +83,7 @@ low-voltage source ---- coupling capacitor ----+---- ADC module input
                                   module-specific clamps/filter
 ```
 
-The original project notes suggested two 10 kΩ resistors forming 1.65 V from
+A common first idea is two 10 kΩ resistors forming 1.65 V from
 3.3 V. That is only a conceptual starting point. A high-speed ADC input has
 sampling transients and a reference-defined span; a simple divider may have
 the wrong impedance, midpoint, bandwidth, or protection behavior.
@@ -136,7 +136,7 @@ front and solder-side views are mirrored.
 A VGA color input is nominally terminated by 75 ohms and expects roughly
 0.7 V at full scale. An ideal 3.3 V source would use approximately 280 ohms in
 series; 270-330 ohms is a practical starting range, subject to FPGA drive
-limits and measurement. The 470/500-ohm value in the original notes produces
+limits and measurement. A 470/500-ohm resistor produces
 only about 0.45/0.43 V into 75 ohms. Use one resistor for **each** of R, G, and B.
 
 Check the output with a scope or a monitor known to tolerate one-bit RGB. Do

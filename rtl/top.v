@@ -3,7 +3,10 @@
 // Corrected design-stage baseline for the Sipeed Tang Nano 9K.
 // Generate the vendor module `Gowin_rPLL` separately in Gowin EDA:
 // 27 MHz input, 25.2 MHz output, with `clkout`, `lock`, and `clkin` ports.
-module top (
+module top #(
+    // ADC code where the rising-edge trigger fires (128 = mid-scale).
+    parameter [7:0] TRIGGER_LEVEL = 8'd128
+) (
     input  wire       clk_27m,
     input  wire       reset_button_n,
     input  wire       timebase_button_n,
@@ -113,7 +116,7 @@ module top (
         .reset          (acquisition_reset),
         .sample         (sample),
         .sample_valid   (sample_valid),
-        .trigger_level  (8'd128),
+        .trigger_level  (TRIGGER_LEVEL),
         .rearm          (timebase_changed),
         .frame_ack      (frame_ack_acquisition),
         .wr_en          (buffer_write_enable),

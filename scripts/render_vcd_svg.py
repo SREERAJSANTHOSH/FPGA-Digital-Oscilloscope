@@ -143,7 +143,7 @@ def render(path: Path, output: Path) -> None:
     width = 1600
     left = 218
     right = 42
-    top = 124
+    top = 140
     lane_height = 52
     plot_width = width - left - right
     height = top + lane_height * len(SIGNALS) + 78

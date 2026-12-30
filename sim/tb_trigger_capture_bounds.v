@@ -24,7 +24,8 @@ module trigger_capture_case #(
     integer sample_index;
 
     trigger_capture #(
-        .SAMPLE_COUNT(SAMPLE_COUNT)
+        .SAMPLE_COUNT(SAMPLE_COUNT),
+        .HYSTERESIS(8'd0)
     ) dut (
         .clk               (clk),
         .reset             (reset),

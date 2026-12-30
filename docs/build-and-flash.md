@@ -25,7 +25,7 @@ Expected final line:
 ALL TESTS PASSED
 ```
 
-This runs 16 benches, including trigger bounds, CDC/bank ownership, full VGA
+This runs 18 benches, including trigger bounds, CDC/bank ownership, full VGA
 timing, renderer/sync latency, and top-level PLL-loss recovery. Open
 `build/sim/trigger_capture.vcd` in GTKWave when you want to inspect trigger
 state and write addresses.
@@ -52,8 +52,8 @@ Sipeed's official example repository is:
 
 1. Create an FPGA design project.
 2. Select device `GW1NR-LV9QN88PC6/I5`.
-3. Add every `.v` file in `rtl/` except generated `sine_rom.v` unless you are
-   performing the fake-waveform step.
+3. Add every `.v` file in `rtl/`. `vga_sine_top.v` needs `sine_rom.v`; either
+   generate it first (step 7) or leave both files out until then.
 4. Set `vga_bringup_top` for ADC-independent display bring-up. Change to `top`
    only after the PLL, timing, constraints, and test patterns work.
 
@@ -114,7 +114,7 @@ Build `vga_bringup_top` and select its `PATTERN_MODE` parameter:
 | ---: | --- |
 | 0 | Eight vertical color bars |
 | 1 | Grid and center reference |
-| 2 | Border and diagonals |
+| 2 | Border and one diagonal |
 | 3 | Full-screen white |
 
 ![RTL-simulated VGA test patterns](images/vga-test-patterns.png)
@@ -130,8 +130,7 @@ Generate the fake waveform:
 python3 scripts/gen_sine_rom.py
 ```
 
-Temporarily connect `sine_rom` to the renderer in a small test top. Bring up in
-this order:
+Set `vga_sine_top` as the top module to draw it. Bring up in this order:
 
 1. Test-pattern top
 2. Generated sine trace
