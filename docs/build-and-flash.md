@@ -25,7 +25,7 @@ Expected final line:
 ALL TESTS PASSED
 ```
 
-This runs 15 benches, including trigger bounds, CDC/bank ownership, full VGA
+This runs 16 benches, including trigger bounds, CDC/bank ownership, full VGA
 timing, renderer/sync latency, and top-level PLL-loss recovery. Open
 `build/sim/trigger_capture.vcd` in GTKWave when you want to inspect trigger
 state and write addresses.

@@ -2,7 +2,7 @@
 
 ## Automated simulation
 
-Run all 15 self-checking benches with:
+Run all 16 self-checking benches with:
 
 ```sh
 make test

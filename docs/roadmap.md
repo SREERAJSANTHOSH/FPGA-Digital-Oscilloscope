@@ -30,7 +30,7 @@ Milestone: raw codes respond monotonically to a safe known input.
 
 ## Phase 4 — Triggered acquisition
 
-- [ ] Run all 15 self-checking simulations in CI
+- [ ] Run all 16 self-checking simulations in CI
 - [ ] Confirm a 640-sample bank is published atomically
 - [ ] Confirm every publication receives exactly one display acknowledgement
 - [ ] Test sine and square-wave frequencies selected to show at least two cycles

@@ -5,6 +5,7 @@ PYTHON ?= python3
 SIM_BUILD := build/sim
 TRIGGER_SIM := $(SIM_BUILD)/tb_trigger_capture
 TRIGGER_BOUNDS_SIM := $(SIM_BUILD)/tb_trigger_capture_bounds
+TRIGGER_AUTO_SIM := $(SIM_BUILD)/tb_trigger_capture_auto
 TIMEBASE_SIM := $(SIM_BUILD)/tb_timebase_divider
 VGA_SIM := $(SIM_BUILD)/tb_vga_controller
 BUFFER_SIM := $(SIM_BUILD)/tb_sample_buffer
@@ -21,14 +22,14 @@ TOP_SIM := $(SIM_BUILD)/tb_top
 VISUAL_CAPTURE_SIM := $(SIM_BUILD)/tb_vga_visual_capture
 DOC_IMAGE_DIR := docs/images
 
-.PHONY: all test test-trigger test-trigger-bounds test-timebase test-vga test-buffer test-cdc \
+.PHONY: all test test-trigger test-trigger-bounds test-trigger-auto test-timebase test-vga test-buffer test-cdc \
 	test-renderer test-display-bank test-pattern test-reset test-debounce test-adc \
 	test-sync-pipeline test-vga-bringup test-top test-visual-capture \
 	simulation-artifacts docs-images clean sine-rom
 
 all: test
 
-test: test-trigger test-trigger-bounds test-timebase test-vga test-buffer test-cdc test-renderer \
+test: test-trigger test-trigger-bounds test-trigger-auto test-timebase test-vga test-buffer test-cdc test-renderer \
 	test-display-bank test-pattern test-reset test-debounce test-adc test-sync-pipeline \
 	test-vga-bringup test-top
 	@echo "ALL TESTS PASSED"
@@ -47,6 +48,12 @@ test-trigger-bounds: | $(SIM_BUILD)
 		-o $(TRIGGER_BOUNDS_SIM) \
 		sim/tb_trigger_capture_bounds.v rtl/trigger_capture.v
 	cd $(SIM_BUILD) && $(VVP) ./tb_trigger_capture_bounds
+
+test-trigger-auto: | $(SIM_BUILD)
+	$(IVERILOG) -g2012 -Wall -s tb_trigger_capture_auto \
+		-o $(TRIGGER_AUTO_SIM) \
+		sim/tb_trigger_capture_auto.v rtl/trigger_capture.v
+	cd $(SIM_BUILD) && $(VVP) ./tb_trigger_capture_auto
 
 test-timebase: | $(SIM_BUILD)
 	$(IVERILOG) -g2012 -Wall -s tb_timebase_divider \

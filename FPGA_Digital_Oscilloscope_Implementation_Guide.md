@@ -46,7 +46,7 @@ The checked-in base design has these intended properties:
 | Memory | Two 1024 x 8 ping-pong banks |
 | Display | 640 x 480 VGA timing from a 25.2 MHz pixel clock |
 | Color depth | One bit each for red, green, and blue |
-| Verification | 15/15 self-checking Icarus Verilog benches pass in GitHub Actions; reproducible visual artifacts included |
+| Verification | 16/16 self-checking Icarus Verilog benches pass in GitHub Actions; reproducible visual artifacts included |
 
 This is deliberately smaller than the attached generic design proposal. The
 following proposal details are **not** valid for this repository:
@@ -488,7 +488,7 @@ Install Icarus Verilog and run:
 make test
 ```
 
-The aggregate runs 15 self-checking benches:
+The aggregate runs 16 self-checking benches:
 
 | Testbench | Principal checks |
 | --- | --- |
@@ -826,7 +826,7 @@ The base repository currently has these limitations:
 - no calibrated volts/div or seconds/div
 - no anti-alias filter tied automatically to decimation
 - one-bit RGB output
-- 15 self-checking benches are included, but must be executed with Icarus or CI
+- 16 self-checking benches are included, but must be executed with Icarus or CI
 - RTL simulation does not prove physical CDC, timing closure, or BSRAM mapping
 - no UART export, FFT, measurements, cursors, encoder UI, XY mode, or DVI output
 - no isolation or certified input protection
@@ -841,7 +841,7 @@ DVI-compatible output.
 
 ## 12. Definition of done
 
-- [ ] All 15 benches pass with `make test` from a clean checkout
+- [ ] All 16 benches pass with `make test` from a clean checkout
 - [ ] Reset and PLL-loss recovery pass during capture and hold
 - [ ] LED/toolchain and PLL gates are documented
 - [ ] Monitor locks to a verified 640 x 480 test pattern
